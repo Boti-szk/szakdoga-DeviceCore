@@ -1,0 +1,254 @@
+@use '../../../styles/variables' as *;
+
+.page {
+    max-width: $page-max-width;
+    margin: 0 auto;
+}
+
+.page-header {
+    margin-bottom: 20px;
+}
+
+.page-title {
+    margin: 0;
+    color: $color-text;
+    font-size: 36px;
+    font-weight: 800;
+}
+
+.page-subtitle {
+    margin: 0;
+    color: $color-muted;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.card {
+    padding: 20px;
+    border-radius: $radius-card;
+    background: $color-card;
+    box-shadow: $shadow-card;
+}
+
+.dashboard-search-card {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    align-items: end;
+    gap: 40px;
+    margin-bottom: 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.form-label {
+    color: $color-text;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.form-input,
+.form-select {
+    width: 100%;
+    min-height: 40px;
+    padding: 10px;
+    border: 1px solid $color-border;
+    border-radius: $radius-input;
+    outline: none;
+    color: $color-text;
+    background: $color-input-background;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.form-input::placeholder {
+    color: #94a3b8;
+    font-weight: 500;
+}
+
+.form-input:focus,
+.form-select:focus {
+    border-color: $color-accent;
+}
+
+.status-select {
+    border: none;
+    border-radius: 999px;
+    color: $color-accent;
+    background: $color-accent-light;
+    text-align: center;
+    cursor: pointer;
+}
+
+.page-message {
+    margin: 0 0 20px;
+    color: $color-accent;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.ticket-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.ticket-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 200px;
+}
+
+.status-badge {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 100px;
+    min-height: 30px;
+    padding: 0 10px;
+    border-radius: 999px;
+    color: $color-accent;
+    background: $color-accent-light;
+    font-size: 13px;
+    font-weight: 800;
+    text-align: center;
+}
+
+.ticket-title {
+    margin: 0;
+    padding-right: 150px;
+    padding-bottom: 0;
+    color: $color-text;
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.ticket-text {
+    margin: 0;
+    padding: 0;
+    color: $color-text;
+    font-size: 12px;
+}
+
+.ticket-main-info {
+    margin-top: 10px;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.ticket-updated {
+    margin: 10px 0 0;
+    color: $color-text;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.ticket-actions {
+    display: flex;
+    gap: 30px;
+    margin-top: auto;
+    padding-top: 5px;
+}
+
+.primary-button,
+.secondary-button {
+    width: 100%;
+    min-height: 40px;
+    border: none;
+    border-radius: $radius-button;
+    color: white;
+    background: $color-accent;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.primary-button:hover {
+    background: $color-accent-dark;
+}
+
+.secondary-button {
+    border: 1px solid $color-border;
+    color: $color-text;
+    background: white;
+}
+
+.secondary-button:hover {
+    border-color: $color-accent;
+}
+
+.primary-button:disabled,
+.secondary-button:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.small-button {
+    min-width: 100px;
+    padding: 0 12px;
+}
+
+@media (max-width: 1100px) {
+    .dashboard-search-card {
+        gap: 30px;
+    }
+
+    .ticket-grid {
+        gap: 20px;
+    }
+
+    .ticket-actions {
+        gap: 20px;
+    }
+}
+
+@media (max-width: 850px) {
+    .dashboard-search-card {
+        grid-template-columns: 1fr;
+    }
+
+    .status-select {
+        width: 100%;
+    }
+
+    .ticket-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .ticket-title {
+        padding-right: 0;
+    }
+}
+
+@media (max-width: 600px) {
+    .page-title {
+        font-size: 30px;
+    }
+
+    .page-subtitle {
+        font-size: 14px;
+    }
+
+    .status-badge {
+        position: static;
+        max-width: 150px;
+        margin-bottom: 10px;
+    }
+
+    .ticket-actions {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .open-button,
+    .archive-button {
+        width: 100%;
+    }
+}

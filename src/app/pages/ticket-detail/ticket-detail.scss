@@ -1,0 +1,365 @@
+@use '../../../styles/variables' as *;
+
+.page {
+    max-width: $page-max-width;
+    margin: 0 auto;
+}
+
+.page-header {
+    margin-bottom: 20px;
+}
+
+.page-title {
+    margin: 0;
+    color: $color-text;
+    font-size: 36px;
+    font-weight: 800;
+}
+
+.page-subtitle {
+    margin: 0;
+    color: $color-muted;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.card {
+    padding: 20px;
+    border-radius: $radius-card;
+    background: $color-card;
+    box-shadow: $shadow-card;
+}
+
+.card-title {
+    margin: 0 0 15px;
+    color: $color-text;
+    font-size: 23px;
+    font-weight: 800;
+}
+
+.basic-card {
+    margin-bottom: 20px;
+}
+
+.basic-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 25px;
+}
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: 0.9fr 1.45fr;
+    align-items: start;
+    gap: 25px;
+}
+
+.left-column,
+.right-column {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.form-card,
+.approval-form-card,
+.approval-list-card {
+    width: 100%;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 15px;
+}
+
+.form-group:last-child {
+    margin-bottom: 0;
+}
+
+.form-label {
+    color: $color-muted;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.form-input,
+.form-select,
+.form-textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid $color-border;
+    border-radius: $radius-input;
+    outline: none;
+    color: $color-text;
+    background: $color-input-background;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.form-input,
+.form-select {
+    min-height: 40px;
+}
+
+.form-textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus {
+    border-color: $color-accent;
+}
+
+.form-input::placeholder,
+.form-textarea::placeholder {
+    color: #94a3b8;
+    font-weight: 500;
+}
+
+.form-input[readonly],
+.form-select:disabled {
+    cursor: default;
+}
+
+.input-error {
+    border-color: $color-accent;
+}
+
+.status-select {
+    border: none;
+    border-radius: 999px;
+    color: $color-accent;
+    background: $color-accent-light;
+    text-align: center;
+    cursor: pointer;
+}
+
+.assignment-form {
+    margin: 0;
+}
+
+.assignment-row {
+    display: flex;
+    gap: 10px;
+}
+
+.assignment-button {
+    min-width: 80px;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+}
+
+.service-info-card .form-group {
+    margin-bottom: 15px;
+}
+
+.approval-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 0.8fr;
+    gap: 25px;
+}
+
+.primary-button,
+.secondary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: $radius-button;
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.primary-button {
+    border: none;
+    color: white;
+    background: $color-accent;
+}
+
+.primary-button:hover {
+    background: $color-accent-dark;
+}
+
+.secondary-button {
+    border: 1px solid $color-border;
+    color: $color-text;
+    background: white;
+}
+
+.secondary-button:hover {
+    border-color: $color-accent;
+}
+
+.primary-button:disabled,
+.secondary-button:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.primary-button:disabled:hover {
+    background: $color-accent;
+}
+
+.add-button {
+    min-width: 150px;
+    min-height: 45px;
+    padding: 0 20px;
+    font-size: 18px;
+}
+
+.approval-group-title {
+    color: $color-text;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.pending-title {
+    margin-top: 25px;
+}
+
+.approval-row {
+    display: grid;
+    grid-template-columns: 1.4fr 0.8fr 0.8fr 0.8fr;
+    align-items: center;
+    gap: 15px;
+    margin-top: 5px;
+}
+
+.approval-name,
+.approval-price,
+.approval-status {
+    color: $color-text;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.remove-button {
+    padding: 0;
+    border: none;
+    color: $color-accent;
+    background: transparent;
+    font-size: 16px;
+    font-weight: 800;
+    text-align: left;
+    cursor: pointer;
+}
+
+.remove-button:hover {
+    color: $color-accent-dark;
+}
+
+.empty-list-message {
+    margin: 5px 0 0;
+    color: $color-muted;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.form-message {
+    margin: 15px 0 0;
+    color: $color-accent;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.page-message {
+    margin: 20px 0 0;
+    text-align: right;
+}
+
+.action-row {
+    display: flex;
+    justify-content: flex-end;
+    gap: 30px;
+    margin-top: 40px;
+}
+
+.large-button {
+    min-width: 220px;
+    min-height: 55px;
+    font-size: 24px;
+}
+
+@media (max-width: 900px) {
+    .basic-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .detail-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 700px) {
+    .basic-grid,
+    .form-row,
+    .approval-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .approval-row {
+        grid-template-columns: 1fr;
+        gap: 3px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid $color-border;
+    }
+
+    .approval-row:last-child {
+        padding-bottom: 0;
+        border-bottom: none;
+    }
+
+    .action-row {
+        flex-direction: column-reverse;
+        gap: 15px;
+    }
+
+    .large-button {
+        width: 100%;
+    }
+
+    .page-title {
+        font-size: 30px;
+    }
+
+    .page-subtitle {
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 480px) {
+    .card {
+        padding: 15px;
+    }
+
+    .page-title {
+        font-size: 26px;
+    }
+
+    .page-subtitle {
+        font-size: 13px;
+    }
+
+    .card-title {
+        font-size: 20px;
+    }
+
+    .form-input,
+    .form-select,
+    .form-textarea {
+        padding: 9px;
+    }
+
+    .large-button {
+        min-height: 48px;
+        font-size: 20px;
+    }
+}

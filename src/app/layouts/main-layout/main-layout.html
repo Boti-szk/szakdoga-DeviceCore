@@ -1,0 +1,67 @@
+<header class="main-navbar">
+    <div class="brand-block">
+        <a class="brand-title" routerLink="/app/dashboard" (click)="closeMobileMenu()">DeviceCore
+            @if (currentUserDisplayName) {
+                 - {{ currentUserDisplayName }}
+            }
+        </a> 
+
+        <div class="brand-subtitle">
+            Digitális szervizmenedzsment és javításkövető rendszer
+        </div>
+    </div>
+
+    <button class="mobile-menu-button" type="button" aria-label="Mobil menü" (click)="toggleMobileMenu()">
+        <img src="/icons/menu-white.svg" alt="Mobil menü ikon">
+    </button>
+
+    <nav class="desktop-menu">
+        <a routerLink="/app/dashboard" routerLinkActive="active-link">Kezdőlap</a>
+
+        @if (isTechnician) {
+            <a routerLink="/app/tickets/new" routerLinkActive="active-link">Új munkalap</a>
+        }
+
+        @if (isAdmin) {
+            <a routerLink="/app/technicians" routerLinkActive="active-link">Szerelők</a>
+        }
+
+        <button class="logout-button" type="button" (click)="logout()">Kijelentkezés</button>
+    </nav>
+</header>
+
+<nav class="mobile-menu" [class.open]="isMobileMenuOpen">
+    <a routerLink="/app/dashboard" routerLinkActive="active-link" (click)="closeMobileMenu()">Kezdőlap</a>
+
+    @if (isTechnician) {
+        <a routerLink="/app/tickets/new" routerLinkActive="active-link" (click)="closeMobileMenu()">Új munkalap</a>
+    }
+
+    @if (isAdmin) {
+        <a routerLink="/app/technicians" routerLinkActive="active-link" (click)="closeMobileMenu()">Szerelők</a>
+    }
+
+    <button class="mobile-logout-button" type="button" (click)="logout()">Kijelentkezés</button>
+</nav>
+
+@if (!isOnline) {
+    <div class="offline-banner">
+        Offline módban vagy. A munkalap-módosítások később szinkronizálódnak.
+    </div>
+}
+
+@if (isSyncing) {
+    <div class="sync-banner">
+        Offline módosítások szinkronizálása...
+    </div>
+}
+
+@if (syncMessage) {
+    <div class="sync-banner">
+        {{ syncMessage }}
+    </div>
+}
+
+<main class="main-content">
+    <router-outlet></router-outlet>
+</main>

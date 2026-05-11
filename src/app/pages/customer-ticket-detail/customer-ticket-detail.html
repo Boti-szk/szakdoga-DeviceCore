@@ -1,0 +1,204 @@
+<header class="public-navbar">
+    <div class="brand-block">
+        <div class="brand-title">DeviceCore</div>
+        <div class="brand-subtitle">Digitális szervizmenedzsment és javításkövető rendszer</div>
+    </div>
+
+    <button class="back-to-search-button" type="button" (click)="goBackToSearch()">
+        Vissza a kereséshez
+    </button>
+</header>
+
+<main class="public-content">
+    @if (isLoading) {
+        <p class="form-message">Munkalap betöltése...</p>
+    }
+
+    @if (pageMessage && !isLoading) {
+        <p class="form-message">{{ pageMessage }}</p>
+    }
+
+    @if (ticket && !isLoading) {
+        <div class="page customer-ticket-page">
+            <div class="page-header">
+                <h1 class="page-title">Munkalap állapota</h1>
+                <p class="page-subtitle">
+                    Itt megtekintheted az eszközöd aktuális állapotát és válaszolhatsz a jóváhagyást igénylő tételekre.
+                </p>
+            </div>
+
+            <section class="card basic-card">
+                <h2 class="card-title">Alapadatok</h2>
+
+                <div class="basic-grid">
+                    <div class="form-group">
+                        <label class="form-label">Ticket ID</label>
+                        <input class="form-input" type="text" [value]="ticket.ticketId" readonly>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Állapot</label>
+                        <div class="status-display">{{ getTicketStatusLabel(ticket.status) }}</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Hozzárendelt szerelő</label>
+                        <input class="form-input" type="text" value="Szerviz munkatárs" readonly>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Utolsó módosítás</label>
+                        <input class="form-input" type="text" [value]="formatDate(ticket.updatedAt)" readonly>
+                    </div>
+                </div>
+            </section>
+
+            <div class="detail-grid">
+                <div class="left-column">
+                    <section class="card form-card">
+                        <h2 class="card-title">Ügyfél adatok</h2>
+
+                        <div class="form-group">
+                            <label class="form-label">Ügyfél neve</label>
+                            <input class="form-input" type="text" [value]="ticket.customerName" readonly>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Email cím</label>
+                            <input class="form-input" type="email" [value]="ticket.customerEmail" readonly>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Telefonszám</label>
+                            <input class="form-input" type="tel" [value]="ticket.customerPhone" readonly>
+                        </div>
+                    </section>
+
+                    <section class="card form-card service-info-card">
+                        <h2 class="card-title">Hiba és szerviz információk</h2>
+
+                        <div class="form-group">
+                            <label class="form-label">Hibaleírás</label>
+                            <textarea class="form-textarea" [value]="ticket.problemDescription" readonly></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Átvett tartozékok</label>
+                            <textarea class="form-textarea" [value]="ticket.accessories" readonly></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Megjegyzés</label>
+                            <textarea class="form-textarea" [value]="ticket.note" readonly></textarea>
+                        </div>
+                    </section>
+                </div>
+
+                <div class="right-column">
+                    <section class="card form-card">
+                        <h2 class="card-title">Eszköz adatok</h2>
+
+                        <div class="form-group">
+                            <label class="form-label">Eszköz megnevezése</label>
+                            <input class="form-input" type="text" [value]="ticket.deviceName" readonly>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Modell</label>
+                                <input class="form-input" type="text" [value]="ticket.model" readonly>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Sorozatszám</label>
+                                <input class="form-input" type="text" [value]="ticket.serialNumber" readonly>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Márka</label>
+                                <input class="form-input" type="text" [value]="ticket.brand" readonly>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Eszköz típusa</label>
+                                <input class="form-input" type="text" [value]="ticket.deviceType" readonly>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="card approval-action-card">
+                        <h2 class="card-title">Jóváhagyandó tételek</h2>
+
+                        @if (currentPendingItem) {
+                            <div class="approval-form-grid">
+                                <div class="form-group">
+                                    <label class="form-label">Megnevezés</label>
+                                    <input class="form-input" type="text" [value]="currentPendingItem.name" readonly>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">Ár</label>
+                                    <input class="form-input" type="text" [value]="formatPrice(currentPendingItem.price)" readonly>
+                                </div>
+                            </div>
+
+                            <div class="approval-actions">
+                                <button
+                                    class="primary-button approval-button"
+                                    type="button"
+                                    [disabled]="isResponding"
+                                    (click)="acceptApprovalItem(currentPendingItem.id)">
+                                    Elfogadom
+                                </button>
+
+                                <button
+                                    class="secondary-button approval-button"
+                                    type="button"
+                                    [disabled]="isResponding"
+                                    (click)="rejectApprovalItem(currentPendingItem.id)">
+                                    Elutasítom
+                                </button>
+                            </div>
+                        } @else {
+                            <p class="empty-list-message">Jelenleg nincs jóváhagyásra váró tétel.</p>
+                        }
+
+                        @if (approvalMessage) {
+                            <p class="form-message">{{ approvalMessage }}</p>
+                        }
+                    </section>
+
+                    <section class="card approval-list-card">
+                        <h2 class="card-title">Tételek</h2>
+
+                        <div class="approval-group-title">Lezárt tételek</div>
+
+                        @for (item of closedApprovalItems; track item.id) {
+                            <div class="approval-row">
+                                <div class="approval-name">{{ item.name }}</div>
+                                <div class="approval-price">{{ formatPrice(item.price) }}</div>
+                                <div class="approval-status">{{ getApprovalStatusLabel(item.status) }}</div>
+                            </div>
+                        } @empty {
+                            <p class="empty-list-message">Nincs lezárt tétel.</p>
+                        }
+
+                        <div class="approval-group-title pending-title">Folyamatban</div>
+
+                        @for (item of pendingApprovalItems; track item.id) {
+                            <div class="approval-row">
+                                <div class="approval-name">{{ item.name }}</div>
+                                <div class="approval-price">{{ formatPrice(item.price) }}</div>
+                                <div class="approval-status">{{ getApprovalStatusLabel(item.status) }}</div>
+                            </div>
+                        } @empty {
+                            <p class="empty-list-message">Nincs folyamatban lévő tétel.</p>
+                        }
+                    </section>
+                </div>
+            </div>
+        </div>
+    }
+</main>

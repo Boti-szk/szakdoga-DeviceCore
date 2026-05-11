@@ -1,0 +1,47 @@
+<div class="public-form-content">
+    <div class="public-form-header">
+        <h1 class="public-form-title">Bejelentkezés</h1>
+        <p class="public-form-subtitle">Lépj be a szervizfelület használatához</p>
+    </div>
+
+    <form [formGroup]="loginForm" (ngSubmit)="login()">
+        <div class="form-group">
+            <label class="form-label" for="email">Email</label>
+            <input
+                class="form-input"
+                id="email"
+                type="email"
+                formControlName="email"
+                placeholder="pelda@devicecore.com"
+                [class.input-error]="isInvalid('email')">
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="password">Jelszó</label>
+            <input
+                class="form-input"
+                id="password"
+                type="password"
+                formControlName="password"
+                placeholder="********"
+                [class.input-error]="isInvalid('password')">
+        </div>
+
+        @if (formMessage) {
+            <p class="form-message">{{ formMessage }}</p>
+        }
+
+        <button class="primary-button login-button" type="submit" [disabled]="isLoading">
+            @if (isLoading) {
+                Bejelentkezés...
+            } @else {
+                Bejelentkezés
+            }
+        </button>
+    </form>
+
+    <div class="public-switch-text">
+        <p>Ügyfélként keresnéd a munkalapodat?</p>
+        <a routerLink="/customer-search">Munkalap keresése</a>
+    </div>
+</div>

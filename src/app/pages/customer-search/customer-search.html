@@ -1,0 +1,36 @@
+<div class="public-form-content">
+    <div class="public-form-header">
+        <h1 class="public-form-title">Munkalap keresése</h1>
+        <p class="public-form-subtitle">Add meg a munkalap azonosítóját a megtekintéshez</p>
+    </div>
+
+    <form [formGroup]="searchForm" (ngSubmit)="searchTicket()">
+        <div class="form-group">
+            <label class="form-label" for="ticket-id">Munkalap azonosító</label>
+            <input
+                class="form-input"
+                id="ticket-id"
+                type="text"
+                formControlName="ticketId"
+                placeholder="DC-2026-0012"
+                [class.input-error]="isInvalid('ticketId')">
+        </div>
+
+        @if (formMessage) {
+            <p class="form-message">{{ formMessage }}</p>
+        }
+
+        <button class="primary-button search-button" type="submit" [disabled]="isLoading">
+            @if (isLoading) {
+                Keresés...
+            } @else {
+                Keresés
+            }
+        </button>
+    </form>
+
+    <div class="public-switch-text">
+        <p>Munkatársként lépnél be?</p>
+        <a routerLink="/login">Bejelentkezés</a>
+    </div>
+</div>

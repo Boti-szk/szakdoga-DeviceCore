@@ -1,0 +1,134 @@
+@use '../../../styles/variables' as *;
+
+.public-form-header {
+    margin-bottom: 28px;
+    text-align: center;
+}
+
+.public-form-title {
+    margin: 0;
+    color: $color-text;
+    font-size: 30px;
+    font-weight: 800;
+}
+
+.public-form-subtitle {
+    margin: 0;
+    color: $color-muted;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 35px;
+}
+
+.form-label {
+    color: $color-text;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.form-input {
+    width: 100%;
+    min-height: 48px;
+    padding: 10px;
+    border: 1px solid $color-border;
+    border-radius: $radius-input;
+    outline: none;
+    color: $color-text;
+    background: $color-input-background;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.form-input::placeholder {
+    color: #94a3b8;
+    font-weight: 500;
+}
+
+.form-input:focus {
+    border-color: $color-accent;
+}
+
+.input-error {
+    border-color: $color-accent;
+}
+
+.form-message {
+    margin: -20px 0 18px;
+    color: $color-accent;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.primary-button {
+    width: 100%;
+    min-height: 58px;
+    border: none;
+    border-radius: $radius-button;
+    color: white;
+    background: $color-accent;
+    font-size: 26px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.primary-button:hover {
+    background: $color-accent-dark;
+}
+
+.primary-button:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.primary-button:disabled:hover {
+    background: $color-accent;
+}
+
+.public-switch-text {
+    margin-top: 55px;
+    text-align: center;
+}
+
+.public-switch-text p {
+    margin: 0;
+    color: $color-muted;
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.public-switch-text a {
+    color: $color-accent;
+    font-size: 18px;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.public-switch-text a:hover {
+    color: $color-accent-dark;
+}
+
+@media (max-width: 480px) {
+    .public-form-title {
+        font-size: 26px;
+    }
+
+    .form-label {
+        font-size: 16px;
+    }
+
+    .primary-button {
+        min-height: 50px;
+        font-size: 22px;
+    }
+
+    .public-switch-text p,
+    .public-switch-text a {
+        font-size: 16px;
+    }
+}

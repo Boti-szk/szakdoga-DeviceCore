@@ -1,0 +1,81 @@
+<div class="page dashboard-page">
+    <div class="page-header">
+        <h1 class="page-title">Munkalapok</h1>
+        <p class="page-subtitle">A munkalapok megtekintése és kezelése.</p>
+    </div>
+
+    <section class="card dashboard-search-card">
+        <div class="form-group">
+            <label class="form-label" for="search-input">Keresés:</label>
+            <input
+                class="form-input"
+                id="search-input"
+                type="text"
+                placeholder="Keresés munkalapok között..."
+                [value]="searchText"
+                (input)="onSearchTextChange($event)">
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="status-select">Állapot:</label>
+            <select
+                class="form-select status-select"
+                id="status-select"
+                [value]="selectedStatus"
+                (change)="onStatusChange($event)">
+
+                <option value="allStatuses">Összes állapot</option>
+
+                @for (status of statusOptions; track status.value) {
+                    <option [value]="status.value">{{ status.label }}</option>
+                }
+            </select>
+        </div>
+    </section>
+
+    @if (isLoading) {
+        <p class="page-message">Munkalapok betöltése...</p>
+    }
+
+    @if (pageMessage && !isLoading) {
+        <p class="page-message">{{ pageMessage }}</p>
+    }
+
+    <section class="ticket-grid">
+        @for (ticket of filteredTickets; track ticket.id) {
+            <article class="card ticket-card">
+                <span class="status-badge">{{ ticket.statusLabel }}</span>
+
+                <h2 class="ticket-title">{{ ticket.deviceName }}</h2>
+
+                <p class="ticket-text">Ticket ID: {{ ticket.ticketId }}</p>
+                <p class="ticket-text">Eszköz típusa: {{ ticket.deviceType }}</p>
+
+                <div class="ticket-main-info">
+                    <div>Ügyfél: {{ ticket.customerName }}</div>
+                    <div>Szerelő: {{ ticket.technicianName }}</div>
+                </div>
+
+                <p class="ticket-updated">Utolsó módosítás: {{ ticket.updatedAt }}</p>
+
+                <div class="ticket-actions">
+                    <button
+                        class="primary-button small-button open-button"
+                        type="button"
+                        [routerLink]="['/app/tickets', ticket.ticketId]">
+                        Megnyitás
+                    </button>
+
+                    @if (isAdmin) {
+                        <button
+                            class="secondary-button small-button archive-button"
+                            type="button"
+                            (click)="archiveTicket(ticket)">
+                            Archiválás
+                        </button>
+                    }
+                </div>
+            </article>
+        }
+    </section>
+</div>

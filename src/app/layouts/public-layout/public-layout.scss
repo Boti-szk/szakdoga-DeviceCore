@@ -1,0 +1,114 @@
+@use '../../../styles/variables' as *;
+
+.public-auth-page {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    min-height: 100vh;
+    overflow: hidden;
+    background: $color-background;
+}
+
+.public-auth-page::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: $color-primary;
+    clip-path: polygon(0 0, 86% 0, 14% 100%, 0 100%);
+}
+
+.public-brand-section,
+.public-form-section {
+    position: relative;
+    z-index: 1;
+}
+
+.public-brand-section {
+    display: flex;
+    align-items: center;
+    padding-left: 90px;
+}
+
+.brand-text h1 {
+    margin: 0;
+    color: white;
+    font-size: 48px;
+    font-weight: 800;
+}
+
+.brand-text p {
+    margin: 5px 0 0;
+    color: #d1d5db;
+    font-size: 18px;
+    font-weight: 500;
+}
+
+.public-form-section {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+}
+
+.public-form-card {
+    width: 100%;
+    max-width: 430px;
+    padding: 28px 35px;
+    border-radius: $radius-card;
+    background: $color-card;
+    box-shadow: $shadow-card;
+}
+
+@media (max-width: 1000px) {
+    .public-auth-page {
+        grid-template-columns: 1fr;
+        align-items: center;
+        padding: 30px;
+    }
+
+    .public-auth-page::before {
+        clip-path: polygon(0 0, 100% 0, 100% 35%, 0 55%);
+    }
+
+    .public-brand-section {
+        align-items: flex-start;
+        padding: 0;
+    }
+
+    .public-brand-section {
+        justify-content: center;
+    }
+
+    .brand-text h1 {
+        font-size: 40px;
+        text-align: center;
+    }
+
+    .brand-text p {
+        font-size: 18px;
+        text-align: center;
+    }
+
+    .public-form-section {
+        padding: 30px 0 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .public-auth-page {
+        padding: 20px;
+    }
+
+    .brand-text h1 {
+        font-size: 32px;
+    }
+
+    .brand-text p {
+        font-size: 13px;
+    }
+
+    .public-form-card {
+        padding: 24px 20px;
+    }
+}
