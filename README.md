@@ -25,15 +25,4 @@ A PWA-funkciók és az offline működés teszteléséhez a hosztolt alkalmazás
 A helyileg futtatott és a hosztolt alkalmazás ugyanahhoz a Firebase-projekthez kapcsolódik.
 
 ## Tesztelési adatok:
-Adminisztrátor:
-- Email: admin@devicecore.com
-- Jelszó: admin123
-
-Szerelő:
-- Email: kovacspeter@devicecore.com
-- Jelszó: kovacs123
-
-Ügyfél:
-- Hozzáférési kód: fOKUImUhJ74aAjNDG3y1
-
-Az adatbázis a fejlesztés és a tesztelés során létrehozott mintaadatokat tartalmazza.
+A teszteléshez szükséges adatokat a szakdolgozathoz mellékelt forraskod.zip tartalmazza.
