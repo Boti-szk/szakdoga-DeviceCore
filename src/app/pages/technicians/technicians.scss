@@ -1,100 +1,131 @@
 @use '../../../styles/variables' as *;
 
-.page {
+.technicians-page {
     max-width: $page-max-width;
     margin: 0 auto;
 }
 
 .page-header {
-    margin-bottom: 20px;
+    margin-bottom: $spacing-m;
 }
 
 .page-title {
     margin: 0;
     color: $color-text;
-    font-size: 36px;
-    font-weight: 800;
+    font-size: $font-size-xxxl;
+    font-weight: $font-weight-bold;
 }
 
-.page-subtitle {
+.page-description {
     margin: 0;
     color: $color-muted;
-    font-size: 16px;
-    font-weight: 600;
+    font-size: $font-size-normal;
 }
 
 .card {
-    padding: 20px;
-    border-radius: $radius-card;
+    padding: $card-padding;
+    border: $border-width solid $color-card-border;
+    border-radius: $radius-l;
     background: $color-card;
     box-shadow: $shadow-card;
 }
 
 .technician-form-card {
-    margin-bottom: 20px;
+    margin-bottom: $spacing-m;
 }
 
 .card-title {
-    margin: 0 0 18px;
+    margin: 0 0 $spacing-m;
     color: $color-text;
-    font-size: 23px;
-    font-weight: 800;
+    font-size: $font-size-xl;
+    font-weight: $font-weight-bold;
 }
 
-.technician-form-grid {
+.technician-form-section {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 25px;
-    margin-bottom: 18px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: $spacing-m;
+    margin-bottom: $spacing-l;
 }
 
 .form-group {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: $spacing-xs;
 }
 
 .form-label {
     color: $color-muted;
-    font-size: 14px;
-    font-weight: 600;
+    font-size: $font-size-normal;
 }
 
 .form-input {
     width: 100%;
-    min-height: 40px;
-    padding: 10px;
-    border: 1px solid $color-border;
-    border-radius: $radius-input;
-    outline: none;
+    min-height: $input-height;
+    padding: $input-padding;
+    border: $border-width solid $color-border;
+    border-radius: $radius-s;
     color: $color-text;
     background: $color-input-background;
-    font-size: 14px;
-    font-weight: 700;
+    font-size: $font-size-normal;
 }
 
 .form-input:focus {
     border-color: $color-accent;
+    outline: $border-width solid $color-accent;
 }
 
 .form-input::placeholder {
-    color: #94a3b8;
-    font-weight: 500;
+    color: $color-placeholder;
 }
 
-.input-error {
-    border-color: $color-accent;
+.form-input.input-error {
+    border-color: $color-error;
+}
+
+.visibility-container {
+    position: relative;
+}
+
+.visibility-container .form-input {
+    padding-right: 50px;
+}
+
+.visibility-button {
+    position: absolute;
+    top: 50%;
+    right: $spacing-xs;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+.visibility-button img {
+    width: 24px;
+    height: 24px;
+}
+
+.submit-group {
+    display: flex;
+    align-items: center;
+    gap: $spacing-m;
 }
 
 .primary-button {
-    min-height: 40px;
-    padding: 0 28px;
+    padding: $spacing-s;
     border: none;
-    border-radius: $radius-button;
-    color: white;
+    border-radius: $radius-m;
+    color: $color-white;
     background: $color-accent;
-    font-size: 22px;
-    font-weight: 800;
+    font-size: $font-size-xl;
+    font-weight: $font-weight-bold;
     cursor: pointer;
 }
 
@@ -103,7 +134,7 @@
 }
 
 .primary-button:disabled {
-    opacity: 0.7;
+    opacity: $disabled-opacity;
     cursor: not-allowed;
 }
 
@@ -112,14 +143,27 @@
 }
 
 .create-button {
-    min-width: 180px;
+    width: $button-width-l;
+    min-height: $button-height-m;
 }
 
 .form-message {
-    margin: 15px 0 0;
-    color: $color-accent;
-    font-size: 15px;
-    font-weight: 700;
+    margin: 0;
+    color: $color-text;
+    font-size: $font-size-normal;
+    font-weight: $font-weight-bold;
+}
+
+.form-message.success {
+    color: $color-success;
+}
+
+.form-message.warning {
+    color: $color-warning;
+}
+
+.form-message.error {
+    color: $color-error;
 }
 
 .technician-list-card {
@@ -130,27 +174,28 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 20px;
-    margin-bottom: 15px;
+    flex-wrap: wrap;
+    gap: $spacing-m;
+    margin-bottom: $spacing-m;
 }
 
 .list-header .card-title {
-    margin-bottom: 0;
+    margin: 0;
 }
 
 .list-filter {
     display: flex;
     align-items: center;
-    gap: 20px;
+    gap: $spacing-m;
 }
 
 .radio-option {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: $spacing-xs;
     color: $color-text;
-    font-size: 16px;
-    font-weight: 800;
+    font-size: $font-size-m;
+    font-weight: $font-weight-bold;
     cursor: pointer;
 }
 
@@ -162,114 +207,122 @@
 .technician-list {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: $spacing-m;
+}
+
+.technician-list-header,
+.technician-row {
+    display: grid;
+    grid-template-columns: minmax(150px, 1.5fr) minmax(200px, 2fr) minmax(100px, 0.5fr) minmax(100px, 0.5fr);
+    align-items: center;
+    gap: $spacing-m;
+}
+
+.technician-list-header {
+    padding-bottom: $spacing-xs;
+    border-bottom: 2px solid $color-primary;
+    color: $color-text;
+    font-size: $font-size-m;
+    font-weight: $font-weight-bold;
 }
 
 .technician-row {
-    display: grid;
-    grid-template-columns: 1.4fr 2fr 0.6fr 0.8fr;
-    align-items: center;
-    gap: 20px;
-    padding-bottom: 15px;
-    border-bottom: 1px solid $color-border;
+    padding-bottom: $spacing-s;
+    border-bottom: $border-width solid $color-border;
+}
+
+.technician-row:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
 }
 
 .technician-name,
 .technician-email,
 .technician-status {
     color: $color-text;
-    font-size: 18px;
-    font-weight: 800;
+    font-size: $font-size-normal;
+    font-weight: $font-weight-bold;
+    overflow-wrap: anywhere;
 }
 
-.text-action-button {
+.action-button {
     padding: 0;
     border: none;
     color: $color-accent;
     background: transparent;
-    font-size: 18px;
-    font-weight: 800;
+    font-size: $font-size-normal;
+    font-weight: $font-weight-bold;
     text-align: left;
     cursor: pointer;
 }
 
-.text-action-button:hover {
+.action-button:hover {
     color: $color-accent-dark;
 }
 
 .empty-list-message {
     margin: 0;
     color: $color-muted;
-    font-size: 16px;
-    font-weight: 600;
+    font-size: $font-size-m;
 }
 
 @media (max-width: 800px) {
-    .technician-form-grid {
+    .page-title {
+        font-size: $font-size-xxl;
+    }
+
+    .technician-form-section {
         grid-template-columns: 1fr;
-        gap: 15px;
+        gap: $spacing-normal;
+    }
+
+    .technician-list-header {
+        display: none;
     }
 
     .technician-row {
         grid-template-columns: 1fr;
-        gap: 4px;
+        gap: $spacing-xs;
     }
 
-    .technician-row:last-child {
-        padding-bottom: 0;
-        border-bottom: none;
-    }
-
-    .text-action-button {
-        margin-top: 5px;
-    }
-
-    .page-title {
-        font-size: 30px;
-    }
-
-    .page-subtitle {
-        font-size: 14px;
-    }
-
-    .list-header {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 10px;
-    }
-
-    .list-filter {
-        gap: 15px;
+    .action-button {
+        margin-top: $spacing-xs;
     }
 }
 
 @media (max-width: 480px) {
-    .card {
-        padding: 15px;
-    }
-
     .page-title {
-        font-size: 26px;
+        font-size: $font-size-xl;
     }
 
-    .page-subtitle {
-        font-size: 13px;
+    .page-description {
+        font-size: $font-size-s;
+    }
+
+    .card {
+        padding: $card-padding-mobile;
     }
 
     .card-title {
-        font-size: 20px;
+        font-size: $font-size-l;
     }
 
-    .primary-button {
+    .submit-group {
+        flex-direction: column-reverse;
+        align-items: stretch;
+        gap: $spacing-s;
+    }
+
+    .create-button {
         width: 100%;
-        min-height: 48px;
-        font-size: 20px;
+        font-size: $font-size-l;
     }
 
-    .technician-name,
-    .technician-email,
-    .technician-status,
-    .text-action-button {
-        font-size: 16px;
+    .form-message {
+        text-align: center;
+    }
+
+    .list-filter {
+        gap: $spacing-normal;
     }
 }

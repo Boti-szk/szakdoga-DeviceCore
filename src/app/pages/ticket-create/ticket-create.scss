@@ -1,135 +1,132 @@
 @use '../../../styles/variables' as *;
 
-.page {
+.ticket-create-page {
     max-width: $page-max-width;
     margin: 0 auto;
 }
 
 .page-header {
-    margin-bottom: 20px;
+    margin-bottom: $spacing-m;
 }
 
 .page-title {
     margin: 0;
     color: $color-text;
-    font-size: 36px;
-    font-weight: 800;
+    font-size: $font-size-xxxl;
+    font-weight: $font-weight-bold;
 }
 
-.page-subtitle {
+.page-description {
     margin: 0;
     color: $color-muted;
-    font-size: 16px;
-    font-weight: 600;
+    font-size: $font-size-normal;
 }
 
 .ticket-form {
     width: 100%;
 }
 
-.top-grid {
+.top-cards {
     display: grid;
-    grid-template-columns: 1fr 1.5fr;
-    gap: 20px;
-    margin-bottom: 20px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    gap: $spacing-m;
+    margin-bottom: $spacing-m;
 }
 
-.card {
-    padding: 20px;
-    border-radius: $radius-card;
+.form-card {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-normal;
+    padding: $card-padding;
+    border: $border-width solid $color-card-border;
+    border-radius: $radius-l;
     background: $color-card;
     box-shadow: $shadow-card;
 }
 
 .card-title {
-    margin: 0 0 15px;
+    margin: 0;
     color: $color-text;
-    font-size: 23px;
-    font-weight: 800;
+    font-size: $font-size-xl;
+    font-weight: $font-weight-bold;
 }
 
 .form-group {
     display: flex;
     flex-direction: column;
-    gap: 5px;
-    margin-bottom: 15px;
-}
-
-.form-group:last-child {
-    margin-bottom: 0;
+    gap: $spacing-xs;
+    margin-bottom: $spacing-xs;
 }
 
 .form-label {
     color: $color-muted;
-    font-size: 14px;
-    font-weight: 600;
+    font-size: $font-size-normal;
 }
 
 .form-input,
 .form-textarea {
     width: 100%;
-    padding: 10px;
-    border: 1px solid $color-border;
-    border-radius: $radius-input;
-    outline: none;
+    padding: $input-padding;
+    border: $border-width solid $color-border;
+    border-radius: $radius-s;
     color: $color-text;
     background: $color-input-background;
-    font-size: 14px;
-    font-weight: 700;
+    font-size: $font-size-normal;
 }
 
 .form-input {
-    min-height: 40px;
+    min-height: $input-height;
 }
 
 .form-textarea {
-    min-height: 100px;
+    min-height: $textarea-height;
     resize: vertical;
 }
 
 .form-input:focus,
 .form-textarea:focus {
     border-color: $color-accent;
+    outline: $border-width solid $color-accent;
 }
 
 .form-input::placeholder,
 .form-textarea::placeholder {
-    color: #94a3b8;
-    font-weight: 500;
+    color: $color-placeholder;
 }
 
-.input-error {
-    border-color: $color-accent;
+.form-input.input-error,
+.form-textarea.input-error {
+    border-color: $color-error;
 }
 
 .form-row {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 25px;
+    grid-template-columns:minmax(0, 1fr) minmax(0, 1fr);
+    gap: $spacing-m;
 }
 
-.service-card {
-    margin-bottom: 30px;
+.bottom-card {
+    margin-bottom: $spacing-l;
 }
 
 .service-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 25px;
+    gap: $spacing-m;
 }
 
 .form-message {
-    margin: -15px 0 20px;
-    color: $color-accent;
-    font-size: 18px;
-    font-weight: 700;
+    margin: 0 0 $spacing-m;
+    color: $color-error;
+    font-size: $font-size-m;
+    font-weight: $font-weight-bold;
     text-align: right;
 }
 
-.action-row {
+.buttons {
     display: flex;
     justify-content: flex-end;
-    gap: 30px;
+    gap: $spacing-xxl;
 }
 
 .primary-button,
@@ -137,15 +134,15 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: $radius-button;
-    font-weight: 800;
+    border-radius: $radius-m;
+    font-weight: $font-weight-bold;
     text-decoration: none;
     cursor: pointer;
 }
 
 .primary-button {
     border: none;
-    color: white;
+    color: $color-white;
     background: $color-accent;
 }
 
@@ -154,9 +151,9 @@
 }
 
 .secondary-button {
-    border: 1px solid $color-border;
+    border: $border-width solid $color-border;
     color: $color-text;
-    background: white;
+    background: $color-white;
 }
 
 .secondary-button:hover {
@@ -164,7 +161,7 @@
 }
 
 .primary-button:disabled {
-    opacity: 0.7;
+    opacity: $disabled-opacity;
     cursor: not-allowed;
 }
 
@@ -173,58 +170,34 @@
 }
 
 .large-button {
-    min-width: 220px;
-    min-height: 55px;
-    font-size: 24px;
+    min-width: $button-width-l;
+    min-height: $button-height-l;
+    font-size: $font-size-xl;
 }
 
 @media (max-width: 800px) {
-    .top-grid,
+    .top-cards,
     .form-row,
     .service-grid {
         grid-template-columns: 1fr;
-    }
-
-    .service-grid,
-    .form-group:last-child {
-        grid-column: auto;
+        gap: $spacing-m;
     }
 
     .page-title {
-        font-size: 30px;
+        font-size: $font-size-xxl;
     }
 
-    .page-subtitle {
-        font-size: 14px;
-    }
-
-    .card {
-        padding: 20px;
-    }
-
-    .card-title {
-        font-size: 21px;
-    }
-
-    .form-row {
-        gap: 0;
-        margin-bottom: 15px;
-    }
-
-    .service-card {
-        margin-bottom: 30px;
+    .page-description {
+        font-size: $font-size-normal;
     }
 
     .form-message {
-        margin: -10px 0 18px;
-        font-size: 15px;
-        font-weight: 700;
         text-align: left;
     }
 
-    .action-row {
+    .buttons {
         flex-direction: column-reverse;
-        gap: 15px;
+        gap: $spacing-l;
     }
 
     .large-button {
@@ -234,28 +207,23 @@
 
 @media (max-width: 480px) {
     .page-title {
-        font-size: 26px;
+        font-size: $font-size-xl;
     }
 
-    .page-subtitle {
-        font-size: 13px;
+    .page-description {
+        font-size: $font-size-s;
     }
 
-    .card {
-        padding: 15px;
+    .form-card {
+        padding: $card-padding-mobile;
     }
 
     .card-title {
-        font-size: 20px;
-    }
-
-    .form-input,
-    .form-textarea {
-        padding: 9px;
+        font-size: $font-size-l;
     }
 
     .large-button {
-        min-height: 48px;
-        font-size: 20px;
+        min-height: $button-height-l;
+        font-size: $font-size-l;
     }
 }

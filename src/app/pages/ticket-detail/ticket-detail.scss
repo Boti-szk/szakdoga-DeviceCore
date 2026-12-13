@@ -1,186 +1,261 @@
 @use '../../../styles/variables' as *;
 
-.page {
+.ticket-detail-page {
     max-width: $page-max-width;
     margin: 0 auto;
 }
 
 .page-header {
-    margin-bottom: 20px;
+    margin-bottom: $spacing-m;
 }
 
 .page-title {
     margin: 0;
     color: $color-text;
-    font-size: 36px;
-    font-weight: 800;
+    font-size: $font-size-xxxl;
+    font-weight: $font-weight-bold;
 }
 
-.page-subtitle {
+.page-description {
     margin: 0;
     color: $color-muted;
-    font-size: 16px;
-    font-weight: 600;
+    font-size: $font-size-normal;
 }
 
-.card {
-    padding: 20px;
-    border-radius: $radius-card;
+.form-card {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-m;
+    min-width: 0;
+    padding: $card-padding;
+    border: $border-width solid $color-card-border;
+    border-radius: $radius-l;
     background: $color-card;
     box-shadow: $shadow-card;
 }
 
-.card-title {
-    margin: 0 0 15px;
-    color: $color-text;
-    font-size: 23px;
-    font-weight: 800;
+.basic-card {
+    margin-bottom: $spacing-m;
 }
 
-.basic-card {
-    margin-bottom: 20px;
+.card-title {
+    margin: 0;
+    color: $color-text;
+    font-size: $font-size-xl;
+    font-weight: $font-weight-bold;
 }
 
 .basic-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr 1fr;
-    gap: 25px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: $spacing-m;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-xs;
+    min-width: 0;
+}
+
+.form-label {
+    color: $color-muted;
+    font-size: $font-size-normal;
+}
+
+.form-input,
+.form-textarea {
+    width: 100%;
+    min-width: 0;
+    padding: $input-padding;
+    border: $border-width solid $color-border;
+    border-radius: $radius-s;
+    color: $color-text;
+    background: $color-input-background;
+    font-size: $font-size-normal;
+}
+
+.form-input {
+    min-height: $input-height;
+}
+
+.form-textarea {
+    min-height: $textarea-height;
+    resize: vertical;
+}
+
+.form-input:focus,
+.form-textarea:focus {
+    border-color: $color-accent;
+    outline: $border-width solid $color-accent;
+}
+
+.form-input::placeholder,
+.form-textarea::placeholder {
+    color: $color-placeholder;
+}
+
+.form-input:disabled,
+.form-textarea:disabled,
+.form-input[readonly],
+.form-textarea[readonly] {
+    color: $color-text;
+    background: $color-card-border;
+    cursor: default;
+}
+
+.form-input.input-error,
+.form-textarea.input-error {
+    border-color: $color-error;
+}
+
+.status-select {
+    border: $border-width solid transparent;
+    border-radius: $radius-full;
+    color: $color-accent;
+    background: $color-accent-light;
+    font-weight: $font-weight-bold;
+    text-align: center;
+}
+
+.status-select:disabled {
+    color: $color-accent;
+    background: $color-accent-light;
+}
+
+.inline-row {
+    display: flex;
+    align-items: center;
+    gap: $spacing-xs;
+}
+
+.inline-row button {
+    flex-shrink: 0;
+}
+
+.access-code-group {
+    max-width: 360px;
 }
 
 .detail-grid {
     display: grid;
-    grid-template-columns: 0.9fr 1.45fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
     align-items: start;
-    gap: 25px;
+    gap: $spacing-m;
+    margin-bottom: $spacing-m;
 }
 
 .left-column,
 .right-column {
     display: flex;
     flex-direction: column;
-    gap: 20px;
-}
-
-.form-card,
-.approval-form-card,
-.approval-list-card {
-    width: 100%;
-}
-
-.form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    margin-bottom: 15px;
-}
-
-.form-group:last-child {
-    margin-bottom: 0;
-}
-
-.form-label {
-    color: $color-muted;
-    font-size: 14px;
-    font-weight: 600;
-}
-
-.form-input,
-.form-select,
-.form-textarea {
-    width: 100%;
-    padding: 10px;
-    border: 1px solid $color-border;
-    border-radius: $radius-input;
-    outline: none;
-    color: $color-text;
-    background: $color-input-background;
-    font-size: 14px;
-    font-weight: 700;
-}
-
-.form-input,
-.form-select {
-    min-height: 40px;
-}
-
-.form-textarea {
-    min-height: 90px;
-    resize: vertical;
-}
-
-.form-input:focus,
-.form-select:focus,
-.form-textarea:focus {
-    border-color: $color-accent;
-}
-
-.form-input::placeholder,
-.form-textarea::placeholder {
-    color: #94a3b8;
-    font-weight: 500;
-}
-
-.form-input[readonly],
-.form-select:disabled {
-    cursor: default;
-}
-
-.input-error {
-    border-color: $color-accent;
-}
-
-.status-select {
-    border: none;
-    border-radius: 999px;
-    color: $color-accent;
-    background: $color-accent-light;
-    text-align: center;
-    cursor: pointer;
-}
-
-.assignment-form {
-    margin: 0;
-}
-
-.assignment-row {
-    display: flex;
-    gap: 10px;
-}
-
-.assignment-button {
-    min-width: 80px;
+    gap: $spacing-m;
+    min-width: 0;
 }
 
 .form-row {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 25px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: $spacing-m;
 }
 
-.service-info-card .form-group {
-    margin-bottom: 15px;
+.submit-group {
+    display: flex;
+    gap: $spacing-m;
 }
 
-.approval-form-grid {
+.submit-group .add-button {
+    flex-shrink: 0;
+}
+
+.approval-group-title {
+    margin: 0;
+    color: $color-muted;
+    font-size: $font-size-normal;
+    font-weight: normal;
+}
+
+.approval-row {
     display: grid;
-    grid-template-columns: 1fr 0.8fr;
-    gap: 25px;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: $spacing-s;
+    padding: $spacing-s 0;
+    border-bottom: $border-width solid $color-card-border;
+    font-size: $font-size-normal;
+    font-weight: $font-weight-bold;
+    overflow-wrap: anywhere;
+}
+
+.status-label.success {
+    color: $color-success;
+}
+
+.status-label.warning {
+    color: $color-warning;
+}
+
+.status-label.error {
+    color: $color-error;
+}
+
+.empty-list-message {
+    margin: $spacing-s 0;
+    color: $color-text;
+    font-size: $font-size-normal;
+    font-weight: $font-weight-bold;
+}
+
+.approval-sum {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: $spacing-s;
+    padding-top: $spacing-normal;
+    border-top: $border-width solid $color-border;
+}
+
+.sum-row {
+    display: grid;
+    grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr);
+    align-items: center;
+    gap: $spacing-s;
+    font-size: $font-size-normal;
+    font-weight: $font-weight-bold;
+}
+
+.form-message {
+    margin: 0;
+    color: $color-muted;
+    font-size: $font-size-m;
+    font-weight: $font-weight-bold;
+    overflow-wrap: anywhere;
+}
+
+.form-message.success {
+    color: $color-success;
+}
+
+.form-message.warning {
+    color: $color-warning;
+}
+
+.form-message.error {
+    color: $color-error;
 }
 
 .primary-button,
 .secondary-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: $radius-button;
-    font-weight: 800;
-    text-decoration: none;
+    min-height: $button-height-s;
+    padding: $spacing-s;
+    border-radius: $radius-m;
+    font-size: $font-size-normal;
+    font-weight: $font-weight-bold;
     cursor: pointer;
 }
 
 .primary-button {
     border: none;
-    color: white;
+    color: $color-white;
     background: $color-accent;
 }
 
@@ -189,177 +264,147 @@
 }
 
 .secondary-button {
-    border: 1px solid $color-border;
+    border: $border-width solid $color-border;
     color: $color-text;
-    background: white;
+    background: $color-white;
 }
 
 .secondary-button:hover {
     border-color: $color-accent;
 }
 
-.primary-button:disabled,
-.secondary-button:disabled {
-    opacity: 0.7;
-    cursor: not-allowed;
-}
-
-.primary-button:disabled:hover {
-    background: $color-accent;
-}
-
-.add-button {
-    min-width: 150px;
-    min-height: 45px;
-    padding: 0 20px;
-    font-size: 18px;
-}
-
-.approval-group-title {
-    color: $color-text;
-    font-size: 16px;
-    font-weight: 500;
-}
-
-.pending-title {
-    margin-top: 25px;
-}
-
-.approval-row {
-    display: grid;
-    grid-template-columns: 1.4fr 0.8fr 0.8fr 0.8fr;
-    align-items: center;
-    gap: 15px;
-    margin-top: 5px;
-}
-
-.approval-name,
-.approval-price,
-.approval-status {
-    color: $color-text;
-    font-size: 17px;
-    font-weight: 800;
-}
-
-.remove-button {
+.action-button {
     padding: 0;
     border: none;
     color: $color-accent;
     background: transparent;
-    font-size: 16px;
-    font-weight: 800;
+    font-size: $font-size-normal;
+    font-weight: $font-weight-bold;
     text-align: left;
+    overflow-wrap: anywhere;
     cursor: pointer;
 }
 
-.remove-button:hover {
+.action-button:hover {
     color: $color-accent-dark;
 }
 
-.empty-list-message {
-    margin: 5px 0 0;
-    color: $color-muted;
-    font-size: 14px;
-    font-weight: 600;
+.primary-button:disabled,
+.secondary-button:disabled,
+.action-button:disabled {
+    opacity: $disabled-opacity;
+    cursor: not-allowed;
 }
 
-.form-message {
-    margin: 15px 0 0;
-    color: $color-accent;
-    font-size: 15px;
-    font-weight: 700;
+.add-button {
+    align-self: flex-start;
+    width: $button-width-m;
+    min-height: $button-height-m;
 }
 
-.page-message {
-    margin: 20px 0 0;
-    text-align: right;
-}
-
-.action-row {
+.buttons {
     display: flex;
     justify-content: flex-end;
-    gap: 30px;
-    margin-top: 40px;
+    gap: $spacing-m;
+    margin-top: $spacing-m;
 }
 
 .large-button {
-    min-width: 220px;
-    min-height: 55px;
-    font-size: 24px;
+    width: $button-width-l;
+    min-height: $button-height-l;
+    font-size: $font-size-xl;
 }
 
-@media (max-width: 900px) {
+.back-button {
+    margin-right: auto;
+}
+
+.extra-button {
+    border-color: $color-accent;
+    color: $color-accent;
+}
+
+.extra-button:hover {
+    border-color: $color-accent-dark;
+    color: $color-accent-dark;
+    background: $color-accent-light;
+}
+
+@media (max-width: 1100px) {
     .basic-grid {
-        grid-template-columns: 1fr 1fr;
-    }
-
-    .detail-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
-@media (max-width: 700px) {
+@media (max-width: 800px) {
+    .page-title {
+        font-size: $font-size-xxl;
+    }
+
     .basic-grid,
-    .form-row,
-    .approval-form-grid {
+    .detail-grid,
+    .form-row {
         grid-template-columns: 1fr;
     }
 
-    .approval-row {
-        grid-template-columns: 1fr;
-        gap: 3px;
-        padding-bottom: 12px;
-        border-bottom: 1px solid $color-border;
+    .access-code-group {
+        max-width: 100%;
     }
 
-    .approval-row:last-child {
-        padding-bottom: 0;
-        border-bottom: none;
-    }
-
-    .action-row {
+    .submit-group {
         flex-direction: column-reverse;
-        gap: 15px;
+        align-items: stretch;
+        gap: $spacing-s;
+    }
+
+    .buttons {
+        flex-direction: column-reverse;
+        gap: $spacing-normal;
     }
 
     .large-button {
         width: 100%;
     }
 
-    .page-title {
-        font-size: 30px;
-    }
-
-    .page-subtitle {
-        font-size: 14px;
+    .back-button {
+        margin-right: 0;
     }
 }
 
 @media (max-width: 480px) {
-    .card {
-        padding: 15px;
-    }
-
     .page-title {
-        font-size: 26px;
+        font-size: $font-size-xl;
     }
 
-    .page-subtitle {
-        font-size: 13px;
+    .page-description {
+        font-size: $font-size-s;
+    }
+
+    .form-card {
+        padding: $card-padding-mobile;
     }
 
     .card-title {
-        font-size: 20px;
+        font-size: $font-size-l;
     }
 
-    .form-input,
-    .form-select,
-    .form-textarea {
-        padding: 9px;
+    .basic-grid,
+    .approval-row,
+    .sum-row {
+        grid-template-columns: 1fr;
+    }
+
+    .assign-technician-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: $spacing-xs;
+    }
+
+    .add-button {
+        width: 100%;
     }
 
     .large-button {
-        min-height: 48px;
-        font-size: 20px;
+        font-size: $font-size-l;
     }
 }

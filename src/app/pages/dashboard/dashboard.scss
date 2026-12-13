@@ -1,172 +1,181 @@
 @use '../../../styles/variables' as *;
 
-.page {
+.dashboard-page {
     max-width: $page-max-width;
     margin: 0 auto;
 }
 
 .page-header {
-    margin-bottom: 20px;
+    margin-bottom: $spacing-m;
 }
 
 .page-title {
     margin: 0;
     color: $color-text;
-    font-size: 36px;
-    font-weight: 800;
+    font-size: $font-size-xxxl;
+    font-weight: $font-weight-bold;
 }
 
-.page-subtitle {
+.page-description {
     margin: 0;
     color: $color-muted;
-    font-size: 16px;
-    font-weight: 600;
+    font-size: $font-size-normal;
 }
 
 .card {
-    padding: 20px;
-    border-radius: $radius-card;
+    padding: $spacing-m;
+    border: $border-width solid $color-card-border; 
+    border-radius: $radius-l;
     background: $color-card;
     box-shadow: $shadow-card;
 }
 
-.dashboard-search-card {
+.search-card {
     display: grid;
-    grid-template-columns: 1.5fr 1fr;
-    align-items: end;
-    gap: 40px;
-    margin-bottom: 20px;
+    grid-template-columns: minmax(400px, 1.5fr) minmax(250px, 1fr);
+    gap: $spacing-xxl;
+    margin-bottom: $spacing-xl;
 }
 
 .form-group {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: $spacing-xs;
 }
 
 .form-label {
-    color: $color-text;
-    font-size: 14px;
-    font-weight: 600;
+    color: $color-muted;
+    font-size: $font-size-normal;
 }
 
-.form-input,
-.form-select {
+.form-input {
     width: 100%;
-    min-height: 40px;
-    padding: 10px;
-    border: 1px solid $color-border;
-    border-radius: $radius-input;
-    outline: none;
+    min-height: $input-height;
+    padding: $input-padding;
+    border: $border-width solid $color-border;
+    border-radius: $radius-s;
     color: $color-text;
     background: $color-input-background;
-    font-size: 14px;
-    font-weight: 700;
+    font-size: $font-size-normal;
 }
 
 .form-input::placeholder {
-    color: #94a3b8;
-    font-weight: 500;
+    color: $color-placeholder;
 }
 
 .form-input:focus,
-.form-select:focus {
+.status-select:focus {
     border-color: $color-accent;
+    outline: $border-width solid $color-accent;
 }
 
 .status-select {
-    border: none;
-    border-radius: 999px;
+    width: 100%;
+    max-width: 250px;
+    min-height: $input-height;
+    padding: $input-padding;
+    border: $border-width solid transparent;
+    border-radius: $radius-full;
     color: $color-accent;
     background: $color-accent-light;
+    font-size: $font-size-normal;
+    font-weight: $font-weight-bold;
     text-align: center;
     cursor: pointer;
 }
 
 .page-message {
-    margin: 0 0 20px;
-    color: $color-accent;
-    font-size: 16px;
-    font-weight: 800;
+    margin: 0 0 $spacing-m;
+    color: $color-text;
+    font-size: $font-size-l;
+    font-weight: $font-weight-bold;
 }
 
-.ticket-grid {
+.page-message.warning {
+    color: $color-warning;
+}
+
+.page-message.error {
+    color: $color-error;
+}
+
+.ticket-container {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
+    grid-template-columns: repeat(2, minmax(300px, 1fr));
+    gap: $spacing-l;
 }
 
 .ticket-card {
-    position: relative;
     display: flex;
     flex-direction: column;
-    min-height: 200px;
+    min-height: 250px;
+    overflow-wrap: anywhere;
 }
 
-.status-badge {
-    position: absolute;
-    top: 20px;
-    right: 20px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 100px;
-    min-height: 30px;
-    padding: 0 10px;
-    border-radius: 999px;
-    color: $color-accent;
-    background: $color-accent-light;
-    font-size: 13px;
-    font-weight: 800;
-    text-align: center;
+.ticket-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: $spacing-normal;
 }
 
 .ticket-title {
+    flex: 1;
+    min-width: 0;
     margin: 0;
-    padding-right: 150px;
-    padding-bottom: 0;
     color: $color-text;
-    font-size: 22px;
-    font-weight: 800;
+    font-size: $font-size-xl;
+    font-weight: $font-weight-bold;
+    padding-top: $spacing-xs;
+}
+
+.ticket-status {
+    flex-shrink: 0;
+    max-width: 48%;
+    padding: $spacing-s $spacing-m;
+    margin-bottom: $spacing-xs;
+    border-radius: $radius-full;
+    color: $color-accent;
+    background: $color-accent-light;
+    font-size: $font-size-m;
+    font-weight: $font-weight-bold;
+    text-align: center;
 }
 
 .ticket-text {
     margin: 0;
-    padding: 0;
     color: $color-text;
-    font-size: 12px;
+    font-size: $font-size-s;
 }
 
 .ticket-main-info {
-    margin-top: 10px;
-    font-size: 16px;
-    font-weight: 800;
+    margin-top: $spacing-s;
+    font-size: $font-size-m;
+    font-weight: $font-weight-bold;
 }
 
 .ticket-updated {
-    margin: 10px 0 0;
+    margin: $spacing-normal 0 0;
     color: $color-text;
-    font-size: 14px;
-    font-weight: 600;
+    font-size: $font-size-normal;
+    font-weight: $font-weight-bold;
 }
 
 .ticket-actions {
-    display: flex;
-    gap: 30px;
     margin-top: auto;
-    padding-top: 5px;
+    padding-top: $spacing-s;
 }
 
-.primary-button,
-.secondary-button {
-    width: 100%;
-    min-height: 40px;
+.primary-button {
+    width: $button-width-m;
+    min-height: $button-height-s;
+    padding: $spacing-s;
     border: none;
-    border-radius: $radius-button;
-    color: white;
+    border-radius: $radius-m;
+    color: $color-white;
     background: $color-accent;
-    font-size: 16px;
-    font-weight: 800;
+    font-size: $font-size-normal;
+    font-weight: $font-weight-bold;
     cursor: pointer;
 }
 
@@ -174,81 +183,46 @@
     background: $color-accent-dark;
 }
 
-.secondary-button {
-    border: 1px solid $color-border;
-    color: $color-text;
-    background: white;
-}
-
-.secondary-button:hover {
-    border-color: $color-accent;
-}
-
-.primary-button:disabled,
-.secondary-button:disabled {
-    opacity: 0.7;
-    cursor: not-allowed;
-}
-
-.small-button {
-    min-width: 100px;
-    padding: 0 12px;
-}
-
-@media (max-width: 1100px) {
-    .dashboard-search-card {
-        gap: 30px;
-    }
-
-    .ticket-grid {
-        gap: 20px;
-    }
-
-    .ticket-actions {
-        gap: 20px;
-    }
-}
-
-@media (max-width: 850px) {
-    .dashboard-search-card {
+@media (max-width: 800px) {
+    .search-card,
+    .ticket-container {
         grid-template-columns: 1fr;
+        gap: $spacing-normal;
+    }
+
+    .page-title {
+        font-size: $font-size-xxl;
     }
 
     .status-select {
-        width: 100%;
-    }
-
-    .ticket-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .ticket-title {
-        padding-right: 0;
+        max-width: none;
     }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 480px) {
     .page-title {
-        font-size: 30px;
+        font-size: $font-size-xl;
     }
 
-    .page-subtitle {
-        font-size: 14px;
+    .page-description {
+        font-size: $font-size-s;
     }
 
-    .status-badge {
-        position: static;
-        max-width: 150px;
-        margin-bottom: 10px;
+    .card {
+        padding: $card-padding-mobile;
     }
 
-    .ticket-actions {
+    .ticket-header {
         flex-direction: column;
-        gap: 12px;
+        gap: $spacing-xs;
+        margin-bottom: $spacing-xs;
     }
 
-    .open-button,
-    .archive-button {
+    .ticket-status {
+        max-width: 100%;
+    }
+
+    .primary-button {
         width: 100%;
     }
 }

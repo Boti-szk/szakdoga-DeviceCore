@@ -1,13 +1,16 @@
 import { Injectable, inject } from '@angular/core';
-import { Firestore, collection, doc, getDoc, getDocs, query, serverTimestamp, setDoc, updateDoc, where } from '@angular/fire/firestore';
+import {Firestore, collection, doc, getDocsFromServer, getDocFromServer, runTransaction,
+        query, serverTimestamp, setDoc, updateDoc, where, Timestamp } from '@angular/fire/firestore';
+import { FirebaseError } from '@firebase/app';
 
 import { AuthService } from './auth.service';
 import { NetworkService } from './network.service';
-import { OfflineTicket, OfflineTicketService } from './offline-ticket.service';
+import { OfflineTicketService } from './offline-ticket.service';
 
 import { CreateTicketInput, Ticket, UpdateTicketInput } from '../models/ticket.model';
 import { isValidStatusTransition } from '../models/ticket-status.model';
 import { UserProfile } from '../models/user-profile.model';
+import { OfflineTicket, SyncResult } from '../models/offline-ticket.model';
 
 @Injectable({
     providedIn: 'root',
@@ -18,6 +21,9 @@ export class TicketService {
     private networkService = inject(NetworkService);
     private offlineTicketService = inject(OfflineTicketService);
 
+    private syncPromise : Promise<SyncResult> | null = null;
+    private syncingUserId: string | null = null;
+
     //új munkalap létrehozása
     async createTicket(input: CreateTicketInput): Promise<Ticket> {
         const currentUserId = this.authService.getCurrentUserId();
@@ -26,20 +32,25 @@ export class TicketService {
             throw new Error('A munkalap létrehozásához bejelentkezés szükséges.');
         }
 
-        const currentUserProfile = this.authService.getCurrentUserProfileSnapshot();
+        const currentUserProfile = this.authService.getCurrentUserProfile();
 
         if (!currentUserProfile || !currentUserProfile.active) {
             throw new Error('Nincs aktív bejelentkezett felhasználó.');
         }
 
+        if (currentUserProfile.role !== 'technician') {
+            throw new Error('Munkalapot csak szerelő hozhat létre.');
+        }
+
         const ticketDocumentReference = doc(collection(this.firestore, 'tickets'));
-        const ticketId = this.networkService.isOnline() ? await this.createUniqueTicketId() : this.createTicketId();
+        const ticketId = this.createTicketId();
 
         const createdTicket: Ticket = {
             id: ticketDocumentReference.id,
             ticketId,
+            accessCode: ticketDocumentReference.id,
             status: 'received',
-            assignedTo: currentUserProfile.role === 'technician' ? currentUserId : null,
+            assignedTo: currentUserId,
             archived: false,
             createdAt: new Date(),
             updatedAt: new Date(),
@@ -63,18 +74,32 @@ export class TicketService {
                 updatedAt: serverTimestamp(),
             });
 
-            await this.offlineTicketService.saveTicket({
-                ...createdTicket,
-                isSynced: true,
-            });
+            try {
+                const ticketDocument = await getDocFromServer(ticketDocumentReference);
+
+                if (ticketDocument.exists()) {
+                    const serverTicket = this.convertTicketDocument(ticketDocument.id, ticketDocument.data());
+
+                    await this.offlineTicketService.saveTicket(currentUserId, {
+                        ...serverTicket,
+                        isSynced: true,
+                        databaseUpdatedAt: serverTicket.updatedAt,
+                    });
+
+                    return serverTicket;
+                }
+            } catch (error) {
+                console.error('Helyi gyorsítótárazási hiba:', error);
+            }
 
             return createdTicket;
         }
 
-        await this.offlineTicketService.saveTicket({
+        await this.offlineTicketService.saveTicket(currentUserId, {
             ...createdTicket,
             isSynced: false,
             offlineAction: 'create',
+            databaseUpdatedAt: null,
         });
 
         return createdTicket;
@@ -85,75 +110,103 @@ export class TicketService {
         const currentUserProfile = this.getCurrentUserProfileOrThrow();
 
         if (this.networkService.isOffline()) {
-            const localTickets = await this.offlineTicketService.getAllTickets();
-            return this.filterTicketsForUser(localTickets, currentUserProfile);
+            if (currentUserProfile.role !== 'technician') {
+                throw new Error('Offline működés csak szerelők számára érhető el.');
+            }
+
+            const localTickets = await this.offlineTicketService.getAllTickets(currentUserProfile.id);
+
+            return localTickets.sort((firstTicket, secondTicket) => this.compareByUpdatedAtDescending(firstTicket, secondTicket));
         }
 
-        await this.syncUnsyncedTickets();
+        if (currentUserProfile.role === 'admin') {
+            return await this.getAllActiveTicketsFromServer();
+        }
 
-        const serverTickets = currentUserProfile.role === 'admin'
-            ? await this.getAllActiveTicketsFromServer()
-            : await this.getAssignedActiveTicketsFromServer(currentUserProfile.id);
+        const result = await this.syncUnsyncedTickets();
 
-        await this.offlineTicketService.clearAllTickets();
-
-        await this.offlineTicketService.saveTickets(
-            serverTickets.map(ticket => ({
-                ...ticket,
-                isSynced: true,
-            }))
-        );
-
-        return serverTickets;
+        return result.tickets;
     }
 
     //munkalap lekérése dokumentum ID alapján
     async getTicketByDocumentId(ticketDocumentId: string): Promise<Ticket | null> {
+        const currentUserProfile = this.getCurrentUserProfileOrThrow();
+
         if (this.networkService.isOffline()) {
-            const localTickets = await this.offlineTicketService.getAllTickets();
-            return localTickets.find(ticket => ticket.id === ticketDocumentId) ?? null;
+            if (currentUserProfile.role !== 'technician') {
+                return null;
+            }
+
+            return await this.offlineTicketService.getTicketByDocumentId(currentUserProfile.id, ticketDocumentId);
         }
 
         const ticketDocumentReference = doc(this.firestore, 'tickets', ticketDocumentId);
-        const ticketDocumentSnapshot = await getDoc(ticketDocumentReference);
+        const ticketDocumentSnapshot = await getDocFromServer(ticketDocumentReference);
 
         if (!ticketDocumentSnapshot.exists()) {
             return null;
         }
 
-        const ticket = this.convertTicketDocument(ticketDocumentSnapshot.id, ticketDocumentSnapshot.data());
-
-        await this.offlineTicketService.saveTicket({
-            ...ticket,
-            isSynced: true,
-        });
-
-        return ticket;
+        return this.convertTicketDocument(ticketDocumentSnapshot.id, ticketDocumentSnapshot.data());
     }
 
-    //munkalap lekérése publikus ticket ID alapján
+    //munkalap lekérése munkalap azonosító alapján
     async getTicketByTicketId(ticketId: string): Promise<Ticket | null> {
+        const currentUserProfile = this.getCurrentUserProfileOrThrow();
+
         if (this.networkService.isOffline()) {
-            return this.offlineTicketService.getTicketByTicketId(ticketId);
+            if (currentUserProfile.role !== 'technician') {
+                return null;
+            }
+
+            return await this.offlineTicketService.getTicketByTicketId(currentUserProfile.id, ticketId);
         }
 
         const ticketsCollectionReference = collection(this.firestore, 'tickets');
-        const ticketQuery = query(ticketsCollectionReference, where('ticketId', '==', ticketId));
-        const ticketSnapshot = await getDocs(ticketQuery);
 
-        if (ticketSnapshot.empty) {
+        let ticketQuery = query(ticketsCollectionReference, where('ticketId', '==', ticketId), where('archived', '==', false));
+
+        if (currentUserProfile.role === 'technician') {
+            ticketQuery = query(ticketQuery, where('assignedTo', '==', currentUserProfile.id));
+        }
+
+        const ticket = await getDocsFromServer(ticketQuery);
+
+        if (ticket.empty) {
             return null;
         }
 
-        const firstTicketDocument = ticketSnapshot.docs[0];
-        const ticket = this.convertTicketDocument(firstTicketDocument.id, firstTicketDocument.data());
+        const firstTicketDocument = ticket.docs[0];
 
-        await this.offlineTicketService.saveTicket({
-            ...ticket,
-            isSynced: true,
-        });
+        return this.convertTicketDocument(firstTicketDocument.id, firstTicketDocument.data());
+    }
 
-        return ticket;
+    //munkalap lekérése hozzáférési kód alapján
+    async getTicketByAccessCode(accessCode: string): Promise<Ticket | null> {
+        if (!navigator.onLine) {
+            throw new Error('A munkalap lekéréséhez internetkapcsolat szükséges.');
+        }
+
+        if (!/^[A-Za-z0-9]{20}$/.test(accessCode)) {
+            return null;
+        }
+
+        try{
+            const ticketDocumentReference = doc(this.firestore, 'tickets', accessCode);
+            const ticketDocument = await getDocFromServer(ticketDocumentReference);
+
+            if (!ticketDocument.exists()) {
+                return null;
+            }
+
+            return this.convertTicketDocument(ticketDocument.id,ticketDocument.data());
+        } catch (error) {
+            if (error instanceof FirebaseError && error.code === 'permission-denied') {
+                return null;
+            }
+
+            throw error;
+        }
     }
 
     //munkalap adatainak módosítása
@@ -162,6 +215,19 @@ export class TicketService {
 
         if (currentUserProfile.role !== 'technician') {
             throw new Error('A munkalap adatait csak szerelő módosíthatja.');
+        }
+
+        if (this.syncPromise) {
+            throw new Error('A szinkronizálás befejezéséig a munkalap nem módosítható.');
+        }
+
+        const userId = currentUserProfile.id;
+        const isOffline = this.networkService.isOffline();
+
+        const existingOfflineTicket = await this.offlineTicketService.getTicketByDocumentId(userId, ticketDocumentId);
+
+        if (!isOffline && existingOfflineTicket?.isSynced === false) {
+            throw new Error('A munkalapnak még vannak szinkronizálatlan módosításai.');
         }
 
         const currentTicket = await this.getTicketByDocumentId(ticketDocumentId);
@@ -174,64 +240,60 @@ export class TicketService {
             throw new Error('Archivált munkalap nem módosítható.');
         }
 
-        if (currentTicket.assignedTo !== currentUserProfile.id) {
-            throw new Error('Csak a hozzád rendelt munkalapot módosíthatod.');
+        if (currentTicket.assignedTo !== userId) {
+            throw new Error('Csak a saját munkalapjait módosíthatja.');
+        }
+
+        if (isOffline && currentTicket.status !== input.status) {
+            throw new Error('Állapotváltáshoz internetkapcsolat szükséges.');
         }
 
         if (currentTicket.status !== input.status && !isValidStatusTransition(currentTicket.status, input.status)) {
             throw new Error('Nem engedélyezett állapotváltás.');
         }
 
+        if (this.syncPromise) {
+            throw new Error('A szinkronizálás befejezéséig a munkalap nem módosítható.');
+        }
+
         const updatedTicket: Ticket = {
             ...currentTicket,
-            status: input.status,
-            customerName: input.customerName,
-            customerPhone: input.customerPhone,
-            customerEmail: input.customerEmail,
-            deviceType: input.deviceType,
-            deviceName: input.deviceName,
-            brand: input.brand,
-            model: input.model,
-            serialNumber: input.serialNumber,
-            accessories: input.accessories,
-            problemDescription: input.problemDescription,
-            note: input.note,
+            ...input,
             updatedAt: new Date(),
         };
 
-        if (this.networkService.isOnline()) {
+        if (!isOffline) {
             const ticketDocumentReference = doc(this.firestore, 'tickets', ticketDocumentId);
+            await updateDoc(ticketDocumentReference, {...input, updatedAt: serverTimestamp()});
 
-            await updateDoc(ticketDocumentReference, {
-                status: input.status,
-                customerName: input.customerName,
-                customerPhone: input.customerPhone,
-                customerEmail: input.customerEmail,
-                deviceType: input.deviceType,
-                deviceName: input.deviceName,
-                brand: input.brand,
-                model: input.model,
-                serialNumber: input.serialNumber,
-                accessories: input.accessories,
-                problemDescription: input.problemDescription,
-                note: input.note,
-                updatedAt: serverTimestamp(),
-            });
+            try {
+                const ticketDocument = await getDocFromServer(ticketDocumentReference);
 
-            await this.offlineTicketService.saveTicket({
-                ...updatedTicket,
-                isSynced: true,
-            });
+                if (ticketDocument.exists()) {
+                    const serverTicket = this.convertTicketDocument(ticketDocument.id, ticketDocument.data() );
+
+                    await this.offlineTicketService.saveTicket(userId, {
+                        ...serverTicket,
+                        isSynced: true,
+                        databaseUpdatedAt: serverTicket.updatedAt,
+                    });
+                }
+            } catch (error) {
+                console.error('Helyi gyorsítótárazási hiba:', error);
+            }
 
             return;
         }
 
-        const existingOfflineTicket = await this.offlineTicketService.getTicketByTicketId(currentTicket.ticketId);
-
-        await this.offlineTicketService.saveTicket({
+        await this.offlineTicketService.saveTicket(userId, {
             ...updatedTicket,
             isSynced: false,
-            offlineAction: existingOfflineTicket?.offlineAction === 'create' ? 'create' : 'update',
+            offlineAction: existingOfflineTicket?.offlineAction === 'create'
+                ? 'create'
+                : 'update',
+            databaseUpdatedAt: existingOfflineTicket?.isSynced === false
+                ? existingOfflineTicket.databaseUpdatedAt
+                : currentTicket.updatedAt,
         });
     }
 
@@ -276,38 +338,43 @@ export class TicketService {
     }
 
     //helyileg mentett munkalapok szinkronizálása
-    async syncUnsyncedTickets(): Promise<void> {
-        const unsyncedTickets = await this.offlineTicketService.getUnsyncedTickets();
+    async syncUnsyncedTickets(): Promise<SyncResult> {
+        const currentUserProfile = this.getCurrentUserProfileOrThrow();
 
-        for (const ticket of unsyncedTickets) {
-            try {
-                if (ticket.offlineAction === 'create') {
-                    await this.syncCreatedTicket(ticket);
-                }
+        if (currentUserProfile.role !== 'technician' || this.networkService.isOffline()) {
+            throw new Error('A szinkronizálás csak online szerelőként érhető el.');
+        }
 
-                if (ticket.offlineAction === 'update') {
-                    await this.syncUpdatedTicket(ticket);
-                }
+        const userId = currentUserProfile.id;
+
+        if (this.syncPromise) {
+            if (this.syncingUserId !== userId) {
+                throw new Error('Másik szinkronizáció van folyamatban.');
             }
-            catch (error) {
-                console.error('Offline munkalap szinkronizálási hiba:', error);
-            }
+
+            return this.syncPromise;
+        }
+
+        this.syncingUserId = userId;
+        this.syncPromise = this.syncTickets(userId);
+
+        try {
+            return await this.syncPromise;
+
+        } finally {
+            this.syncPromise = null;
+            this.syncingUserId = null;
         }
     }
 
     //offline létrehozott munkalap szinkronizálása
     private async syncCreatedTicket(ticket: OfflineTicket): Promise<void> {
-        let ticketId = ticket.ticketId;
-
-        if (await this.ticketIdExists(ticketId)) {
-            ticketId = await this.createUniqueTicketId();
-        }
-
         const ticketDocumentReference = doc(this.firestore, 'tickets', ticket.id);
 
         await setDoc(ticketDocumentReference, {
             id: ticket.id,
-            ticketId,
+            ticketId: ticket.ticketId,
+            accessCode: ticket.accessCode,
             status: ticket.status,
             assignedTo: ticket.assignedTo,
             archived: ticket.archived,
@@ -325,90 +392,156 @@ export class TicketService {
             problemDescription: ticket.problemDescription,
             note: ticket.note,
         });
-
-        await this.offlineTicketService.saveTicket({
-            ...ticket,
-            ticketId,
-            isSynced: true,
-            offlineAction: undefined,
-        });
     }
 
     //offline módosított munkalap szinkronizálása
-    private async syncUpdatedTicket(ticket: OfflineTicket): Promise<void> {
-        const serverTicket = await this.getTicketByDocumentId(ticket.id);
-
-        if (!serverTicket) {
-            return;
-        }
-
-        if (serverTicket.updatedAt && ticket.updatedAt && serverTicket.updatedAt.getTime() > ticket.updatedAt.getTime()) {
-            await this.offlineTicketService.saveTicket({
-                ...serverTicket,
-                isSynced: true,
-            });
-
-            return;
-        }
-
+    private async syncUpdatedTicket(ticket: OfflineTicket): Promise<boolean> {
         const ticketDocumentReference = doc(this.firestore, 'tickets', ticket.id);
 
-        await updateDoc(ticketDocumentReference, {
-            status: ticket.status,
-            customerName: ticket.customerName,
-            customerPhone: ticket.customerPhone,
-            customerEmail: ticket.customerEmail,
-            deviceType: ticket.deviceType,
-            deviceName: ticket.deviceName,
-            brand: ticket.brand,
-            model: ticket.model,
-            serialNumber: ticket.serialNumber,
-            accessories: ticket.accessories,
-            problemDescription: ticket.problemDescription,
-            note: ticket.note,
-            updatedAt: serverTimestamp(),
-        });
+        return await runTransaction(this.firestore, async (transaction) => {
+            const ticketDocument = await transaction.get(ticketDocumentReference);
 
-        await this.offlineTicketService.saveTicket({
-            ...ticket,
-            isSynced: true,
-            offlineAction: undefined,
+            if (!ticketDocument.exists()) {
+                throw new Error('A munkalap nem található.');
+            }
+
+            const serverTicket = this.convertTicketDocument(ticketDocument.id, ticketDocument.data());
+            
+            //szerveroldali változás esetén a helyi módosítás elvetése
+            if (!ticket.databaseUpdatedAt || !serverTicket.updatedAt || serverTicket.updatedAt.getTime() !== ticket.databaseUpdatedAt.getTime()) {
+                return true;
+            }
+
+            transaction.update(ticketDocumentReference, {
+                customerName: ticket.customerName,
+                customerPhone: ticket.customerPhone,
+                customerEmail: ticket.customerEmail,
+                deviceType: ticket.deviceType,
+                deviceName: ticket.deviceName,
+                brand: ticket.brand,
+                model: ticket.model,
+                serialNumber: ticket.serialNumber,
+                accessories: ticket.accessories,
+                problemDescription: ticket.problemDescription,
+                note: ticket.note,
+                updatedAt: serverTimestamp(),
+            });
+
+            return false;
         });
     }
 
-    //munkalapok szűrése aktuális felhasználó alapján
-    private filterTicketsForUser(tickets: OfflineTicket[], currentUserProfile: UserProfile): Ticket[] {
-        const activeTickets = tickets.filter(ticket => !ticket.archived);
+    //szinkronizáció végrehajtása
+    private async syncTickets(userId: string): Promise<SyncResult> {
+        let synced = 0;
+        let discarded = 0;
+        let failed = 0;
 
-        if (currentUserProfile.role === 'admin') {
-            return activeTickets.sort((firstTicket, secondTicket) => this.compareByUpdatedAtDescending(firstTicket, secondTicket));
+        const unsyncedTickets = await this.offlineTicketService.getUnsyncedTickets(userId);
+
+        let serverTickets = await this.getAssignedActiveTicketsFromServer(userId);
+
+        for (const ticket of unsyncedTickets) {
+            if (this.authService.getCurrentUserId() !== userId || this.networkService.isOffline()) {
+                throw new Error('A szinkronizáció megszakadt.');
+            }
+
+            try {
+                const existingServerTicket = serverTickets.find((serverTicket) => serverTicket.id === ticket.id);
+
+                let serverWins = false;
+
+                if (ticket.offlineAction === 'create') {
+                    if (existingServerTicket) {
+                        serverWins = true;
+                    } else {
+                        await this.syncCreatedTicket(ticket);
+                    }
+                } else if (ticket.offlineAction === 'update') {
+                    if (!existingServerTicket) {
+                        await this.offlineTicketService.deleteTicket(userId, ticket.id);
+                        discarded++;
+                        continue;
+                    }
+
+                    serverWins = await this.syncUpdatedTicket(ticket);
+                } else {
+                    throw new Error('Ismeretlen offline művelet.');
+                }
+
+                const ticketDocumentReference = doc(this.firestore, 'tickets', ticket.id);
+                const ticketDocument = await getDocFromServer(ticketDocumentReference);
+
+                if (!ticketDocument.exists()) {
+                    throw new Error('A szerveroldali munkalap nem található.');
+                }
+
+                const serverTicket = this.convertTicketDocument(ticketDocument.id, ticketDocument.data());
+
+                await this.offlineTicketService.saveTicket(userId, {
+                    ...serverTicket,
+                    isSynced: true,
+                    databaseUpdatedAt: serverTicket.updatedAt,
+                });
+
+                if (serverWins) {
+                    discarded++;
+                } else {
+                    synced++;
+                }
+
+            } catch (error) {
+                console.error('Munkalap szinkronizálási hiba:', error);
+                failed++;
+            }
         }
 
-        return activeTickets
-            .filter(ticket => ticket.assignedTo === currentUserProfile.id)
-            .sort((firstTicket, secondTicket) => this.compareByUpdatedAtDescending(firstTicket, secondTicket));
+        if (unsyncedTickets.length > 0) {
+            serverTickets = await this.getAssignedActiveTicketsFromServer(userId);
+        }
+
+        if (this.authService.getCurrentUserId() !== userId) {
+            throw new Error('A felhasználói munkamenet megváltozott.');
+        }
+
+        await this.offlineTicketService.refreshSyncedTickets(userId, serverTickets);
+
+        return {
+            synced,
+            discarded,
+            failed,
+            tickets: serverTickets,
+        };
     }
 
-    //összes aktív munkalap lekérése szerverről
+    //aktív munkalapok lekérése szerverről
     private async getAllActiveTicketsFromServer(): Promise<Ticket[]> {
         const ticketsCollectionReference = collection(this.firestore, 'tickets');
         const ticketQuery = query(ticketsCollectionReference, where('archived', '==', false));
-        const ticketSnapshot = await getDocs(ticketQuery);
+        const tickets = await getDocsFromServer(ticketQuery);
 
-        return ticketSnapshot.docs
-            .map(ticketDocument => this.convertTicketDocument(ticketDocument.id, ticketDocument.data()))
-            .sort((firstTicket, secondTicket) => this.compareByUpdatedAtDescending(firstTicket, secondTicket));
+        return tickets.docs
+            .map((ticketDocument) =>
+                this.convertTicketDocument(ticketDocument.id, ticketDocument.data()),
+            )
+            .sort((firstTicket, secondTicket) =>
+                this.compareByUpdatedAtDescending(firstTicket, secondTicket),
+            );
     }
 
     //szerelőhöz rendelt aktív munkalapok lekérése szerverről
     private async getAssignedActiveTicketsFromServer(technicianId: string): Promise<Ticket[]> {
         const ticketsCollectionReference = collection(this.firestore, 'tickets');
         const ticketQuery = query(ticketsCollectionReference, where('archived', '==', false), where('assignedTo', '==', technicianId));
-        const ticketSnapshot = await getDocs(ticketQuery);
+        const tickets = await getDocsFromServer(ticketQuery);
 
-        return ticketSnapshot.docs
-            .map(ticketDocument => this.convertTicketDocument(ticketDocument.id, ticketDocument.data()))
-            .sort((firstTicket, secondTicket) => this.compareByUpdatedAtDescending(firstTicket, secondTicket));
+        return tickets.docs
+            .map((ticketDocument) =>
+                this.convertTicketDocument(ticketDocument.id, ticketDocument.data()),
+            )
+            .sort((firstTicket, secondTicket) =>
+                this.compareByUpdatedAtDescending(firstTicket, secondTicket),
+            );
     }
 
     //dokumentum átalakítása alkalmazáson belüli modellé
@@ -416,6 +549,7 @@ export class TicketService {
         return {
             id: documentId,
             ticketId: data['ticketId'] ?? '',
+            accessCode: data['accessCode'] ?? '',
             status: data['status'] ?? 'received',
             assignedTo: data['assignedTo'] ?? null,
             archived: data['archived'] ?? false,
@@ -437,7 +571,7 @@ export class TicketService {
 
     //aktuális bejelentkezett felhasználói profil lekérése
     private getCurrentUserProfileOrThrow(): UserProfile {
-        const currentUserProfile = this.authService.getCurrentUserProfileSnapshot();
+        const currentUserProfile = this.authService.getCurrentUserProfile();
 
         if (!currentUserProfile) {
             throw new Error('A művelethez bejelentkezés szükséges.');
@@ -453,34 +587,12 @@ export class TicketService {
     //ticket azonosító generálása
     private createTicketId(): string {
         const currentYear = new Date().getFullYear();
-        const randomNumber = Math.floor(1000 + Math.random() * 9000);
+        const randomNumber = doc(collection(this.firestore, 'tickets')).id.slice(10, 16);
 
         return `DC-${currentYear}-${randomNumber}`;
     }
 
-    //egyedi ticket azonosító generálása
-    private async createUniqueTicketId(): Promise<string> {
-        let generatedTicketId = this.createTicketId();
-        let ticketAlreadyExists = await this.ticketIdExists(generatedTicketId);
-
-        while (ticketAlreadyExists) {
-            generatedTicketId = this.createTicketId();
-            ticketAlreadyExists = await this.ticketIdExists(generatedTicketId);
-        }
-
-        return generatedTicketId;
-    }
-
-    //ticket azonosító létezésének ellenőrzése
-    private async ticketIdExists(ticketId: string): Promise<boolean> {
-        const ticketsCollectionReference = collection(this.firestore, 'tickets');
-        const ticketQuery = query(ticketsCollectionReference, where('ticketId', '==', ticketId));
-        const ticketSnapshot = await getDocs(ticketQuery);
-
-        return !ticketSnapshot.empty;
-    }
-
-    //dátum formázása
+    //dátummá alakítás
     private convertToDate(value: unknown): Date | null {
         if (!value) {
             return null;
@@ -490,8 +602,8 @@ export class TicketService {
             return value;
         }
 
-        if (typeof value === 'object' && value !== null && 'toDate' in value && typeof (value as { toDate: () => Date }).toDate === 'function') {
-            return (value as { toDate: () => Date }).toDate();
+        if (value instanceof Timestamp) {
+            return value.toDate();
         }
 
         return null;

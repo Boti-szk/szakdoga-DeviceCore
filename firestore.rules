@@ -1,0 +1,239 @@
+rules_version = '2';
+
+service cloud.firestore {
+
+  match /databases/{database}/documents {
+    //bejelentkezés ellenőrzése
+    function isLoggedIn(){
+      return request.auth != null;
+    }
+
+
+    //aktív felhasználó ellenőrzése
+    function isActiveUser(){
+      return isLoggedIn()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.active == true;
+    }
+
+
+    //admin jogosultság ellenőrzése
+    function isAdmin(){
+      return isActiveUser()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+
+    //szerelő jogosultság ellenőrzése
+    function isTechnician(){
+      return isActiveUser()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'technician';
+    }
+
+
+    //saját, nem archivált munkalapok ellenőrzése
+    function isAssignedTicket(ticket){
+      return isTechnician()
+        && ticket.assignedTo == request.auth.uid
+        && ticket.archived == false;
+    }
+
+
+    //aktív szerelő ellenőrzése munkalap hozzárendeléskor
+    function isActiveTechnician(userId){
+      let userProfile = get(/databases/$(database)/documents/users/$(userId)).data;
+      return userProfile.role == 'technician'
+        && userProfile.active == true;
+    }
+
+
+    //ügyfél hozzáférés ellenőrzése
+    function customerAccess(ticket, ticketDocumentId){
+      return request.auth == null
+        && ticket.archived == false
+        && ticketDocumentId.matches('^[A-Za-z0-9]{20}$')
+        && ticket.get('accessCode', '') == ticketDocumentId;
+    }
+
+
+    //állapotátmenetek ellenőrzése
+    function isValidStatusTransition(oldStatus, newStatus) {
+      return oldStatus == newStatus
+        || (oldStatus == 'received' && newStatus == 'inDiagnostics')
+        || (oldStatus == 'inDiagnostics' && newStatus in ['underRepair', 'closedUnsuccessfully'])
+        || (oldStatus == 'underRepair' && newStatus in ['ready', 'closedUnsuccessfully'])
+        || (oldStatus == 'ready' && newStatus in ['pickedUp', 'notPickedUp'])
+        || (oldStatus == 'closedUnsuccessfully' && newStatus in ['pickedUp', 'notPickedUp'])
+        || (oldStatus == 'notPickedUp' && newStatus == 'pickedUp');
+    }
+
+
+
+
+    //felhasználók kezelése
+    match /users/{userId}{
+      //profil lekérés
+      allow get: if isLoggedIn()
+        && (request.auth.uid == userId || isAdmin());
+
+      //profilok listázása
+      allow list: if isAdmin()
+        || (isTechnician()
+          && resource.data.role == 'technician'
+          && resource.data.active == true);
+
+      //profil létrehozás
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly([
+          'name', 'email', 'role', 'active',
+          'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.name is string
+        && request.resource.data.email is string
+        && request.resource.data.role == 'technician'
+        && request.resource.data.active == true
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      //profil aktiválás/inaktiválás
+      allow update: if isAdmin()
+        && resource.data.role == 'technician'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active', 'updatedAt'])
+        && request.resource.data.active is bool
+        && request.resource.data.updatedAt == request.time;
+
+      //profil törlés  
+      allow delete: if false;
+    }
+
+
+    //munkalapok kezelése
+    match /tickets/{ticketDocumentId}{
+      //munkalap adatainak típusellenőrzése
+      function validTicketType(ticket){
+        return ticket.ticketId is string
+          && ticket.customerName is string
+          && ticket.customerPhone is string
+          && ticket.customerEmail is string
+          && ticket.deviceType is string
+          && ticket.deviceName is string
+          && ticket.brand is string
+          && ticket.model is string
+          && ticket.serialNumber is string
+          && ticket.accessories is string
+          && ticket.problemDescription is string
+          && ticket.note is string;
+      }
+      
+      //munkalap lekérés
+      allow get: if isAdmin()
+        || isAssignedTicket(resource.data)
+        || customerAccess(resource.data, ticketDocumentId);
+
+      //munkalapok listázása
+      allow list: if isAdmin()
+        || isAssignedTicket(resource.data);
+
+      //munkalap létrehozása
+      allow create: if isTechnician()
+        && request.resource.data.keys().hasOnly([
+          'id', 'ticketId', 'accessCode', 'status',
+          'assignedTo', 'archived', 'createdAt', 'updatedAt',
+          'customerName', 'customerPhone', 'customerEmail', 'deviceType',
+          'deviceName', 'brand', 'model', 'serialNumber',
+          'accessories', 'problemDescription', 'note'
+        ])
+        && validTicketType(request.resource.data)
+        && request.resource.data.id == ticketDocumentId
+        && request.resource.data.assignedTo == request.auth.uid
+        && request.resource.data.status == 'received'
+        && request.resource.data.archived == false
+        && ticketDocumentId.matches('^[A-Za-z0-9]{20}$')
+        && request.resource.data.accessCode == ticketDocumentId
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      //munkalap adatainak módosítása
+      allow update: if isAssignedTicket(resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status', 'customerName', 'customerPhone', 'customerEmail',
+          'deviceType', 'deviceName', 'brand', 'model', 'serialNumber',
+          'accessories', 'problemDescription', 'note', 'updatedAt'
+        ])
+        && validTicketType(request.resource.data)
+        && isValidStatusTransition(resource.data.status, request.resource.data.status)
+        && request.resource.data.updatedAt == request.time;
+
+      //munkalaphoz rendelt szerelő módosítása
+      allow update: if isAdmin()
+        && resource.data.archived == false
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['assignedTo', 'updatedAt'])
+        && (request.resource.data.assignedTo == null
+          || isActiveTechnician(request.resource.data.assignedTo))
+        && request.resource.data.updatedAt == request.time;
+
+      //munkalap archiválás
+      allow update: if isAdmin()
+        && resource.data.archived == false
+        && resource.data.status == 'pickedUp'
+        && request.resource.data.archived == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['archived', 'updatedAt'])
+        && request.resource.data.updatedAt == request.time;
+
+      //munkalap törlése
+      allow delete: if false;
+
+
+      //jóváhagyási tételek elérése
+      match /approvalItems/{itemId}{
+        //jóváhagyási tételek munkalapja
+        function getParentTicket(){
+          return get(/databases/$(database)/documents/tickets/$(ticketDocumentId)).data;
+        }
+
+        //jóváhagyási tételek kezelésének ellenőrzése
+        function canManageItems(){
+          return isAssignedTicket(getParentTicket())
+            && getParentTicket().status in ['inDiagnostics', 'underRepair'];
+        }
+
+        //jóváhagyási tételek lekérése/listázása
+        allow get, list: if isAdmin()
+          || isAssignedTicket(getParentTicket())
+          || (customerAccess(getParentTicket(), ticketDocumentId)
+            && resource.data.status in ['pending', 'accepted', 'rejected']);
+
+        //jóváhagyási tétel létrehozása
+        allow create: if canManageItems()
+          && request.resource.data.keys().hasOnly([
+            'id', 'name', 'price', 'status',
+            'createdAt', 'updatedAt'
+          ])
+          && request.resource.data.id == itemId
+          && request.resource.data.status == 'pending'
+          && request.resource.data.name is string
+          && request.resource.data.price is number
+          && request.resource.data.price > 0
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.updatedAt == request.time;
+
+        //jóváhagyási tétel visszavonása
+        allow update: if canManageItems()
+          && resource.data.status == 'pending'
+          && request.resource.data.status == 'removed'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+          && request.resource.data.updatedAt == request.time;
+
+        //jóváhagyási tétel elfogadása/elutasítása
+        allow update: if customerAccess(getParentTicket(), ticketDocumentId)
+          && getParentTicket().status in ['inDiagnostics', 'underRepair']
+          && resource.data.status == 'pending'
+          && request.resource.data.status in ['accepted', 'rejected']
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+          && request.resource.data.updatedAt == request.time;
+
+        //jóváhagyási tétel törlése
+        allow delete: if false;
+      }    
+    }
+  }
+}

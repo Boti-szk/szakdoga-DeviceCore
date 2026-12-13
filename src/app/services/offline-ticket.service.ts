@@ -1,157 +1,165 @@
 import { Injectable } from '@angular/core';
+
 import { Ticket } from '../models/ticket.model';
-
-export type OfflineTicketAction = 'create' | 'update';
-
-export interface OfflineTicket extends Ticket {
-    isSynced: boolean;
-    offlineAction?: OfflineTicketAction;
-}
+import { OfflineTicket } from '../models/offline-ticket.model';
 
 @Injectable({
     providedIn: 'root',
 })
 export class OfflineTicketService {
-    private db: IDBDatabase | null = null;
-
     private readonly databaseName = 'DeviceCoreOfflineDB';
     private readonly databaseVersion = 1;
     private readonly ticketStoreName = 'tickets';
 
-    constructor() { this.initIndexedDB(); }
-
-    //indexedDB inicializálása
-    private initIndexedDB(): void {
-        const request = indexedDB.open(this.databaseName, this.databaseVersion);
-
-        request.onupgradeneeded = (event: IDBVersionChangeEvent) => {
-            const database = (event.target as IDBOpenDBRequest).result;
-
-            if (!database.objectStoreNames.contains(this.ticketStoreName)) {
-                database.createObjectStore(this.ticketStoreName, { keyPath: 'id' });
-            }
-        };
-
-        request.onsuccess = (event: Event) => {
-            this.db = (event.target as IDBOpenDBRequest).result;
-            console.log('Offline ticket adatbázis készen áll.');
-        };
-
-        request.onerror = () => {
-            console.error('Hiba történt az offline adatbázis megnyitásakor.');
-        };
-    }
-
-    //összes helyi munkalap lekérése
-    async getAllTickets(): Promise<OfflineTicket[]> {
-        const database = await this.getDatabase();
-
+    //indexedDB adatbázis megnyitása
+    private async getDatabase(userId: string): Promise<IDBDatabase> {
         return new Promise((resolve, reject) => {
-            const transaction = database.transaction(this.ticketStoreName, 'readonly');
-            const store = transaction.objectStore(this.ticketStoreName);
-            const request = store.getAll();
+            const request = indexedDB.open(this.databaseName + '-' + userId, this.databaseVersion);
+
+            request.onupgradeneeded = () => {
+                const database = request.result;
+
+                if (!database.objectStoreNames.contains(this.ticketStoreName)) {
+                    database.createObjectStore(this.ticketStoreName, {
+                    keyPath: 'id'
+                    });
+                }
+            };
 
             request.onsuccess = () => {
-                resolve(request.result as OfflineTicket[]);
+                resolve(request.result);
             };
 
             request.onerror = () => {
-                reject('Nem sikerült betölteni a helyi munkalapokat.');
+                reject(new Error('Nem sikerült megnyitni az offline adatbázist.'));
             };
         });
     }
 
-    //helyileg tárolt munkalap lekérése ticketId alapján
-    async getTicketByTicketId(ticketId: string): Promise<OfflineTicket | null> {
-        const tickets = await this.getAllTickets();
+    //összes saját helyi munkalap lekérése
+    async getAllTickets(userId: string): Promise<OfflineTicket[]> {
+        const database = await this.getDatabase(userId);
 
-        return tickets.find(ticket => ticket.ticketId === ticketId) ?? null;
+        try {
+            return await new Promise<OfflineTicket[]>((resolve, reject) => {
+                const transaction = database.transaction(this.ticketStoreName, 'readonly');
+                const store = transaction.objectStore(this.ticketStoreName);
+                const request = store.getAll();
+
+                request.onsuccess = () => {
+                    const tickets = request.result as OfflineTicket[];
+
+                    resolve(tickets.filter((ticket) => ticket.assignedTo === userId && !ticket.archived));
+                };
+
+                request.onerror = () => {
+                    reject(new Error('Nem sikerült betölteni a helyi munkalapokat.'));
+                };
+            });
+
+        } finally{
+            database.close();
+        }
     }
 
-    //még nem szinkronizált munkalapok lekérése
-    async getUnsyncedTickets(): Promise<OfflineTicket[]> {
-        const tickets = await this.getAllTickets();
+    //helyileg tárolt munkalap lekérése dokumentum azonosító alapján
+    async getTicketByDocumentId(userId: string, documentId: string): Promise<OfflineTicket | null> {
+        const tickets = await this.getAllTickets(userId);
 
-        return tickets.filter(ticket => ticket.isSynced === false);
+        return tickets.find((ticket) => ticket.id === documentId) ?? null;
+    }
+
+    //helyileg tárolt munkalap lekérése munkalap azonosító alapján
+    async getTicketByTicketId(userId: string, ticketId: string): Promise<OfflineTicket | null> {
+        const tickets = await this.getAllTickets(userId);
+
+        return tickets.find((ticket) => ticket.ticketId === ticketId) ?? null;
+    }
+
+    //nem szinkronizált munkalapok lekérése
+    async getUnsyncedTickets(userId: string): Promise<OfflineTicket[]> {
+        const tickets = await this.getAllTickets(userId);
+
+        return tickets.filter((ticket) => ticket.isSynced === false);
     }
 
     //munkalap mentése helyi adatbázisba
-    async saveTicket(ticket: OfflineTicket): Promise<void> {
-        const database = await this.getDatabase();
+    async saveTicket(userId: string, ticket: OfflineTicket): Promise<void> {
+        if (ticket.assignedTo !== userId || ticket.archived) {
+            throw new Error('A munkalap nem tárolható ennél a szerelőnél.');
+        }
 
-        return new Promise((resolve, reject) => {
-            const transaction = database.transaction(this.ticketStoreName, 'readwrite');
-            const store = transaction.objectStore(this.ticketStoreName);
-            const request = store.put(ticket);
+        const database = await this.getDatabase(userId);
 
-            request.onsuccess = () => {
-                resolve();
-            };
+        try {
+            await new Promise<void>((resolve, reject) => {
+                const transaction = database.transaction(this.ticketStoreName, 'readwrite');
+                const store = transaction.objectStore(this.ticketStoreName);
 
-            request.onerror = () => {
-                reject('Nem sikerült helyileg menteni a munkalapot.');
-            };
-        });
-    }
+                store.put(ticket);
 
-    //több munkalap mentése helyi adatbázisba
-    async saveTickets(tickets: OfflineTicket[]): Promise<void> {
-        for (const ticket of tickets) {
-            await this.saveTicket(ticket);
+                transaction.oncomplete = () => resolve();
+                transaction.onabort = () => reject(new Error('Helyi mentési hiba.'));
+            });
+
+        } finally {
+            database.close();
         }
     }
 
-    //munkalap szinkronizáltként jelölése
-    async markTicketAsSynced(ticketId: string): Promise<void> {
-        const ticket = await this.getTicketByTicketId(ticketId);
+    //szinkronizált helyi munkalapok frissítése
+    async refreshSyncedTickets(userId: string, serverTickets: Ticket[]): Promise<void> {
+        const database = await this.getDatabase(userId);
 
-        if (!ticket) {
-            return;
+        try {
+            await new Promise<void>((resolve, reject) => {
+                const transaction = database.transaction(this.ticketStoreName, 'readwrite');
+                const store = transaction.objectStore(this.ticketStoreName);
+                const request = store.getAll();
+
+                request.onsuccess = () => {
+                    const localTickets = request.result as OfflineTicket[];
+                    const unsyncedTickets = localTickets.filter(ticket => !ticket.isSynced);
+
+                    store.clear();
+
+                    for (const ticket of serverTickets) {
+                        if (ticket.assignedTo === userId && !ticket.archived) {
+                            store.put({ ...ticket, isSynced: true, databaseUpdatedAt: ticket.updatedAt });
+                        }
+                    }
+
+                    for (const ticket of unsyncedTickets) {
+                        store.put(ticket);
+                    }
+                };
+
+                transaction.oncomplete = () => resolve();
+                transaction.onabort = () => reject(new Error('Helyi frissítési hiba.'));
+            });
+
+        } finally {
+            database.close();
         }
-
-        await this.saveTicket({
-            ...ticket,
-            isSynced: true,
-            offlineAction: undefined,
-        });
     }
 
-    //helyi munkalapok törlése
-    async clearAllTickets(): Promise<void> {
-        const database = await this.getDatabase();
+    //munkalap eltávolítása a helyi tárolóból
+    async deleteTicket(userId: string, documentId: string): Promise<void> {
+        const database = await this.getDatabase(userId);
 
-        return new Promise((resolve, reject) => {
-            const transaction = database.transaction(this.ticketStoreName, 'readwrite');
-            const store = transaction.objectStore(this.ticketStoreName);
-            const request = store.clear();
+        try {
+            await new Promise<void>((resolve, reject) => {
+                const transaction = database.transaction(this.ticketStoreName, 'readwrite');
+                const store = transaction.objectStore(this.ticketStoreName);
 
-            request.onsuccess = () => {
-                resolve();
-            };
+                store.delete(documentId);
 
-            request.onerror = () => {
-                reject('Nem sikerült törölni a helyi munkalapokat.');
-            };
-        });
-    }
+                transaction.oncomplete = () => resolve();
+                transaction.onabort = () => reject(new Error('Helyi törlési hiba.'));
+            });
 
-    //indexedDB adatbázis lekérése
-    private async getDatabase(): Promise<IDBDatabase> {
-        if (this.db) {
-            return this.db;
+        } finally {
+            database.close();
         }
-
-        return new Promise((resolve, reject) => {
-            const request = indexedDB.open(this.databaseName, this.databaseVersion);
-
-            request.onsuccess = (event: Event) => {
-                this.db = (event.target as IDBOpenDBRequest).result;
-                resolve(this.db);
-            };
-
-            request.onerror = () => {
-                reject('Nem sikerült megnyitni az offline adatbázist.');
-            };
-        });
     }
 }

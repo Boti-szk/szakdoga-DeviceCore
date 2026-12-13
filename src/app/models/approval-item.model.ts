@@ -26,10 +26,9 @@ export const approvalStatusOptions: ApprovalStatusOption[] = [
     { value: 'removed', label: 'Eltávolítva' },
 ];
 
-
-//A státuszok átalakítása címkékre
+//A státuszok átalakítása állapot címkékké
 export function getApprovalStatusLabel(status: ApprovalStatus): string {
-    const statusOption = approvalStatusOptions.find(item => item.value === status);
-    
-    return statusOption?.label ?? 'Ismeretlen státusz';
+    const statusOption = approvalStatusOptions.find((item) => item.value === status);
+
+    return statusOption?.label ?? 'Ismeretlen állapot';
 }

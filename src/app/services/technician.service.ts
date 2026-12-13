@@ -1,18 +1,11 @@
 import { Injectable, inject } from '@angular/core';
-import { Firestore, collection, doc, getDocs, query, serverTimestamp, setDoc, updateDoc, where } from '@angular/fire/firestore';
-
+import { Firestore, collection, doc, getDocsFromServer, query, where, serverTimestamp, setDoc, updateDoc, Timestamp } from '@angular/fire/firestore';
 import { createUserWithEmailAndPassword, getAuth, signOut } from 'firebase/auth';
 import { getApps, initializeApp } from 'firebase/app';
 
-import { TechnicianOption } from '../models/technician-option.model';
+import { TechnicianOption, CreateTechnician } from '../models/technician.model';
 import { UserProfile } from '../models/user-profile.model';
 import { AuthService } from './auth.service';
-
-export interface CreateTechnicianInput {
-    name: string;
-    email: string;
-    password: string;
-}
 
 @Injectable({
     providedIn: 'root',
@@ -21,6 +14,7 @@ export class TechnicianService {
     private firestore = inject(Firestore);
     private authService = inject(AuthService);
 
+    //másodlagos firebase konfiguráció
     private secondaryFirebaseConfig = {
         apiKey: 'AIzaSyAVDNK1KYghkM7h23VnAubZ-68Ce2K1mSA',
         authDomain: 'device-core.firebaseapp.com',
@@ -36,55 +30,53 @@ export class TechnicianService {
 
         const usersCollectionReference = collection(this.firestore, 'users');
         const technicianQuery = query(usersCollectionReference, where('role', '==', 'technician'));
-        const snapshot = await getDocs(technicianQuery);
+        const technicians = await getDocsFromServer(technicianQuery);
 
-        return snapshot.docs
-            .map(userDocument => {
-                const data = userDocument.data();
+        return technicians.docs
+            .map((userDocument) => {
+                const userData = userDocument.data();
 
                 return {
                     id: userDocument.id,
-                    name: data['name'] ?? '',
-                    email: data['email'] ?? '',
-                    role: data['role'] ?? 'technician',
-                    active: data['active'] ?? false,
-                    createdAt: this.convertToDate(data['createdAt']),
-                    updatedAt: this.convertToDate(data['updatedAt']),
+                    name: userData['name'] ?? '',
+                    email: userData['email'] ?? '',
+                    role: 'technician',
+                    active: userData['active'] === true ? true : false,
+                    createdAt: this.convertToDate(userData['createdAt']),
+                    updatedAt: this.convertToDate(userData['updatedAt']),
                 } as UserProfile;
             })
-            .sort((firstTechnician, secondTechnician) => firstTechnician.name.localeCompare(secondTechnician.name));
+            .sort((firstTechnician, secondTechnician) => firstTechnician.name.localeCompare(secondTechnician.name, 'hu'));
     }
 
     //aktív szerelők lekérése
     async getActiveTechnicianOptions(): Promise<TechnicianOption[]> {
         const usersCollectionReference = collection(this.firestore, 'users');
         const technicianQuery = query(usersCollectionReference, where('role', '==', 'technician'), where('active', '==', true));
-        const snapshot = await getDocs(technicianQuery);
+        const technicians = await getDocsFromServer(technicianQuery);
 
-        return snapshot.docs
-            .map(userDocument => {
-                const data = userDocument.data();
+        return technicians.docs
+            .map((userDocument) => {
+                const userData = userDocument.data();
 
                 return {
                     id: userDocument.id,
-                    name: data['name'] ?? 'Névtelen szerelő',
+                    name: userData['name'] ?? 'Névtelen szerelő',
                 };
             })
-            .sort((firstTechnician, secondTechnician) => firstTechnician.name.localeCompare(secondTechnician.name));
+            .sort((firstTechnician, secondTechnician) => firstTechnician.name.localeCompare(secondTechnician.name, 'hu'));
     }
 
     //új szerelői fiók létrehozása
-    async createTechnician(input: CreateTechnicianInput): Promise<void> {
+    async createTechnician(input: CreateTechnician): Promise<void> {
         this.checkAdminPermission();
 
         if (!input.name.trim()) {
             throw new Error('A név megadása kötelező.');
         }
-
         if (!input.email.trim()) {
             throw new Error('Az email cím megadása kötelező.');
         }
-
         if (!input.password || input.password.length < 6) {
             throw new Error('A jelszó legalább 6 karakter legyen.');
         }
@@ -92,10 +84,14 @@ export class TechnicianService {
         const secondaryAuth = this.getSecondaryAuth();
 
         try {
-            const userCredential = await createUserWithEmailAndPassword(secondaryAuth, input.email.trim(), input.password);
-            const newUserId = userCredential.user.uid;
+            const newTechnician = await createUserWithEmailAndPassword(
+                secondaryAuth,
+                input.email.trim(),
+                input.password,
+            );
+            const newTechnicianId = newTechnician.user.uid;
 
-            await setDoc(doc(this.firestore, 'users', newUserId), {
+            await setDoc(doc(this.firestore, 'users', newTechnicianId), {
                 name: input.name.trim(),
                 email: input.email.trim(),
                 role: 'technician',
@@ -105,8 +101,8 @@ export class TechnicianService {
             });
 
             await signOut(secondaryAuth);
-        }
-        catch (error) {
+
+        } catch (error) {
             await signOut(secondaryAuth).catch(() => {});
             console.error('Szerelő létrehozási hiba:', error);
             throw error;
@@ -115,30 +111,30 @@ export class TechnicianService {
 
     //szerelő aktiválása
     async activateTechnician(technicianId: string): Promise<void> {
-        await this.setTechnicianActiveState(technicianId, true);
+        await this.updateTechnicianActiveState(technicianId, true);
     }
 
     //szerelő inaktiválása
-    async deactivateTechnician(technicianId: string): Promise<void> {
-        await this.setTechnicianActiveState(technicianId, false);
+    async inactivateTechnician(technicianId: string): Promise<void> {
+        await this.updateTechnicianActiveState(technicianId, false);
     }
 
     //szerelő aktív állapotának módosítása
-    private async setTechnicianActiveState(technicianId: string, active: boolean): Promise<void> {
+    private async updateTechnicianActiveState(technicianId: string, status: boolean): Promise<void> {
         this.checkAdminPermission();
 
         const userDocumentReference = doc(this.firestore, 'users', technicianId);
 
         await updateDoc(userDocumentReference, {
-            active,
+            active: status,
             updatedAt: serverTimestamp(),
         });
     }
 
-    //másodlagos Firebase app létrehozása
+    //másodlagos Firebase app lekérése vagy létrehozása
     private getSecondaryAuth() {
         const secondaryAppName = 'DeviceCoreSecondaryApp';
-        const existingSecondaryApp = getApps().find(app => app.name === secondaryAppName);
+        const existingSecondaryApp = getApps().find((app) => app.name === secondaryAppName);
         const secondaryApp = existingSecondaryApp ? existingSecondaryApp : initializeApp(this.secondaryFirebaseConfig, secondaryAppName);
 
         return getAuth(secondaryApp);
@@ -146,7 +142,11 @@ export class TechnicianService {
 
     //jogosultság ellenőrzése
     private checkAdminPermission(): void {
-        const currentUserProfile = this.authService.getCurrentUserProfileSnapshot();
+        if (!navigator.onLine) {
+            throw new Error('A művelethez internetkapcsolat szükséges.');
+        }
+
+        const currentUserProfile = this.authService.getCurrentUserProfile();
 
         if (!currentUserProfile) {
             throw new Error('A művelethez bejelentkezés szükséges.');
@@ -161,7 +161,7 @@ export class TechnicianService {
         }
     }
 
-    //dátum fomrázása
+    //dátummá alakítás
     private convertToDate(value: unknown): Date | null {
         if (!value) {
             return null;
@@ -171,8 +171,8 @@ export class TechnicianService {
             return value;
         }
 
-        if (typeof value === 'object' && value !== null && 'toDate' in value && typeof (value as { toDate: () => Date }).toDate === 'function') {
-            return (value as { toDate: () => Date }).toDate();
+        if (value instanceof Timestamp) {
+            return value.toDate();
         }
 
         return null;

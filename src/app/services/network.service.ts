@@ -6,13 +6,17 @@ import { BehaviorSubject } from 'rxjs';
 })
 export class NetworkService {
     private isOnlineSubject = new BehaviorSubject<boolean>(navigator.onLine);
-
     readonly isOnline$ = this.isOnlineSubject.asObservable();
 
+    //internetkapcsolat állapotának figyelése
     constructor() {
-        window.addEventListener('online', () => { this.isOnlineSubject.next(true); });
+        window.addEventListener('online', () => {
+            this.isOnlineSubject.next(true);
+        });
 
-        window.addEventListener('offline', () => { this.isOnlineSubject.next(false); });
+        window.addEventListener('offline', () => {
+            this.isOnlineSubject.next(false);
+        });
     }
 
     isOnline(): boolean {

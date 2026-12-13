@@ -1,12 +1,12 @@
 <header class="main-navbar">
-    <div class="brand-block">
-        <a class="brand-title" routerLink="/app/dashboard" (click)="closeMobileMenu()">DeviceCore
-            @if (currentUserDisplayName) {
-                 - {{ currentUserDisplayName }}
+    <div class="brand-section">
+        <a class="brand-title" routerLink="/app/dashboard" (click)="closeMobileMenu()">
+            DeviceCore
+            @if (currentUserName) {
+                 - {{ currentUserName }}
             }
         </a> 
-
-        <div class="brand-subtitle">
+        <div class="brand-description">
             Digitális szervizmenedzsment és javításkövető rendszer
         </div>
     </div>
@@ -15,49 +15,32 @@
         <img src="/icons/menu-white.svg" alt="Mobil menü ikon">
     </button>
 
-    <nav class="desktop-menu">
-        <a routerLink="/app/dashboard" routerLinkActive="active-link">Kezdőlap</a>
-
+    <nav class="main-menu" [class.open]="isMobileMenuOpen">
+        <a routerLink="/app/dashboard" routerLinkActive="active-link" (click)="closeMobileMenu()">Kezdőlap</a>
         @if (isTechnician) {
-            <a routerLink="/app/tickets/new" routerLinkActive="active-link">Új munkalap</a>
+            <a routerLink="/app/tickets/new-ticket" routerLinkActive="active-link" (click)="closeMobileMenu()">Új munkalap</a>
         }
-
         @if (isAdmin) {
-            <a routerLink="/app/technicians" routerLinkActive="active-link">Szerelők</a>
+            <a routerLink="/app/technicians" routerLinkActive="active-link" (click)="closeMobileMenu()">Szerelők</a>
         }
-
         <button class="logout-button" type="button" (click)="logout()">Kijelentkezés</button>
     </nav>
 </header>
 
-<nav class="mobile-menu" [class.open]="isMobileMenuOpen">
-    <a routerLink="/app/dashboard" routerLinkActive="active-link" (click)="closeMobileMenu()">Kezdőlap</a>
-
-    @if (isTechnician) {
-        <a routerLink="/app/tickets/new" routerLinkActive="active-link" (click)="closeMobileMenu()">Új munkalap</a>
-    }
-
-    @if (isAdmin) {
-        <a routerLink="/app/technicians" routerLinkActive="active-link" (click)="closeMobileMenu()">Szerelők</a>
-    }
-
-    <button class="mobile-logout-button" type="button" (click)="logout()">Kijelentkezés</button>
-</nav>
-
 @if (!isOnline) {
-    <div class="offline-banner">
-        Offline módban vagy. A munkalap-módosítások később szinkronizálódnak.
+    <div class="offline-message">
+        Nincs internetkapcsolat. Egyes funkciók nem érhetők el.
     </div>
 }
 
 @if (isSyncing) {
-    <div class="sync-banner">
+    <div class="sync-message">
         Offline módosítások szinkronizálása...
     </div>
 }
 
 @if (syncMessage) {
-    <div class="sync-banner">
+    <div class="sync-message">
         {{ syncMessage }}
     </div>
 }

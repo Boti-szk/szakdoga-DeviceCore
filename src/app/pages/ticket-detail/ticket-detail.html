@@ -1,265 +1,399 @@
-<div class="page ticket-detail-page">
+<div class="ticket-detail-page">
     <div class="page-header">
         <h1 class="page-title">Munkalap részletei</h1>
-        <p class="page-subtitle">A kiválasztott munkalap adatai, állapota és jóváhagyási tételei.</p>
+        <p class="page-description">
+            @if (isAdmin) {
+                A munkalap adatainak megtekintése és szerelő hozzárendelésének kezelése
+            } @else if (isTechnician) {
+                A munkalap adatainak, állapotának és jóváhagyási tételeinek kezelése
+            }
+        </p>
     </div>
 
-    <section class="card basic-card">
-        <h2 class="card-title">Alapadatok</h2>
+    @if (isLoading) {
+        <p class="form-message">Munkalap betöltése...</p>
+    } @else if (ticket) {
+        <section class="form-card basic-card">
+            <h2 class="card-title">Alapadatok</h2>
 
-        <div class="basic-grid">
-            <div class="form-group">
-                <label class="form-label" for="ticket-id">Ticket ID</label>
-                <input
-                    class="form-input"
-                    id="ticket-id"
-                    type="text"
-                    [value]="ticketId"
-                    readonly>
-            </div>
-
-            <div class="form-group" [formGroup]="ticketForm">
-                <label class="form-label" for="ticket-status">Állapot</label>
-                <select class="form-select status-select" id="ticket-status" formControlName="status">
-                    @for (status of ticketStatuses; track status.value) {
-                        <option [value]="status.value">{{ status.label }}</option>
-                    }
-                </select>
-            </div>
-
-            <form class="form-group assignment-form" [formGroup]="assignmentForm" (ngSubmit)="saveAssignedTechnician()">
-                <label class="form-label" for="assigned-technician">Hozzárendelt szerelő</label>
-
-                <div class="assignment-row">
-                    <select class="form-select" id="assigned-technician" formControlName="assignedTo">
-                        <option value="">Nincs hozzárendelve</option>
-
-                        @for (technician of technicians; track technician.id) {
-                            <option [value]="technician.id">{{ technician.name }}</option>
-                        }
-                    </select>
-
-                    @if (isAdmin) {
-                        <button class="secondary-button assignment-button" type="submit">
-                            Mentés
-                        </button>
-                    }
-                </div>
-
-                @if (assignmentMessage) {
-                    <p class="form-message">{{ assignmentMessage }}</p>
-                }
-            </form>
-
-            <div class="form-group">
-                <label class="form-label" for="updated-at">Utolsó módosítás</label>
-                <input
-                    class="form-input"
-                    id="updated-at"
-                    type="text"
-                    [value]="updatedAt"
-                    readonly>
-            </div>
-        </div>
-    </section>
-
-    <div class="detail-grid">
-        <div class="left-column">
-            <section class="card form-card" [formGroup]="ticketForm">
-                <h2 class="card-title">Ügyfél adatok</h2>
-
+            <div class="basic-grid">
                 <div class="form-group">
-                    <label class="form-label" for="customer-name">Ügyfél neve</label>
+                    <label class="form-label" for="ticket-id">Munkalap-azonosító</label>
                     <input
                         class="form-input"
-                        id="customer-name"
+                        id="ticket-id"
                         type="text"
-                        formControlName="customerName"
-                        [class.input-error]="isTicketFieldInvalid('customerName')">
+                        [value]="ticketId"
+                        readonly/>
                 </div>
 
-                <div class="form-group">
-                    <label class="form-label" for="customer-email">Email cím</label>
-                    <input
-                        class="form-input"
-                        id="customer-email"
-                        type="email"
-                        formControlName="customerEmail"
-                        [class.input-error]="isTicketFieldInvalid('customerEmail')">
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label" for="customer-phone">Telefonszám</label>
-                    <input
-                        class="form-input"
-                        id="customer-phone"
-                        type="tel"
-                        formControlName="customerPhone"
-                        [class.input-error]="isTicketFieldInvalid('customerPhone')">
-                </div>
-            </section>
-
-            <section class="card form-card service-info-card" [formGroup]="ticketForm">
-                <h2 class="card-title">Hiba és szerviz információk</h2>
-
-                <div class="form-group">
-                    <label class="form-label" for="problem-description">Hibaleírás</label>
-                    <textarea
-                        class="form-textarea"
-                        id="problem-description"
-                        formControlName="problemDescription"
-                        [class.input-error]="isTicketFieldInvalid('problemDescription')"></textarea>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label" for="accessories">Átvett tartozékok</label>
-                    <textarea class="form-textarea" id="accessories" formControlName="accessories"></textarea>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label" for="note">Megjegyzés</label>
-                    <textarea class="form-textarea" id="note" formControlName="note"></textarea>
-                </div>
-            </section>
-        </div>
-
-        <div class="right-column">
-            <section class="card form-card" [formGroup]="ticketForm">
-                <h2 class="card-title">Eszköz adatok</h2>
-
-                <div class="form-group">
-                    <label class="form-label" for="device-name">Eszköz megnevezése</label>
-                    <input
-                        class="form-input"
-                        id="device-name"
-                        type="text"
-                        formControlName="deviceName"
-                        [class.input-error]="isTicketFieldInvalid('deviceName')">
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label class="form-label" for="model">Modell</label>
-                        <input class="form-input" id="model" type="text" formControlName="model">
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label" for="serial-number">Sorozatszám</label>
-                        <input class="form-input" id="serial-number" type="text" formControlName="serialNumber">
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label class="form-label" for="brand">Márka</label>
-                        <input class="form-input" id="brand" type="text" formControlName="brand">
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label" for="device-type">Eszköz típusa</label>
+                <div class="form-group" [formGroup]="ticketForm">
+                    <label class="form-label" for="ticket-status">Állapot</label>
+                    @if (isOffline || isAdmin) {
                         <input
                             class="form-input"
-                            id="device-type"
+                            id="ticket-status"
                             type="text"
-                            formControlName="deviceType"
-                            [class.input-error]="isTicketFieldInvalid('deviceType')">
-                    </div>
-                </div>
-            </section>
-
-            @if (canManageApprovalItems) {
-                <form class="card approval-form-card" [formGroup]="approvalItemForm" (ngSubmit)="addApprovalItem()">
-                    <h2 class="card-title">Új tétel rögzítése</h2>
-
-                    <div class="approval-form-grid">
-                        <div class="form-group">
-                            <label class="form-label" for="approval-name">Megnevezés</label>
-                            <input
-                                class="form-input"
-                                id="approval-name"
-                                type="text"
-                                formControlName="name"
-                                placeholder="Pl. SSD csere"
-                                [class.input-error]="isApprovalFieldInvalid('name')">
-                        </div>
-
-                        <div class="form-group">
-                            <label class="form-label" for="approval-price">Ár</label>
-                            <input
-                                class="form-input"
-                                id="approval-price"
-                                type="number"
-                                formControlName="price"
-                                placeholder="Pl. 28000"
-                                [class.input-error]="isApprovalFieldInvalid('price')">
-                        </div>
-                    </div>
-
-                    <button class="primary-button add-button" type="submit" [disabled]="isAddingApprovalItem">
-                        @if (isAddingApprovalItem) {
-                            Hozzáadás...
-                        } @else {
-                            Hozzáadás
-                        }
-                    </button>
-
-                    @if (approvalMessage) {
-                        <p class="form-message">{{ approvalMessage }}</p>
+                            [value]="getTicketStatusLabel(ticket.status)"
+                            readonly/>
+                    } @else {
+                        <select
+                            class="form-input status-select"
+                            id="ticket-status"
+                            formControlName="status">
+                            @for (status of ticketStatuses; track status.value) {
+                                <option [value]="status.value">{{ status.label }}</option>
+                            }
+                        </select>
                     }
-                </form>
-            }
+                </div>
 
-            <section class="card approval-list-card">
-                <h2 class="card-title">Tételek</h2>
-
-                <div class="approval-group-title">Lezárt tételek</div>
-
-                @for (item of closedApprovalItems; track item.id) {
-                    <div class="approval-row">
-                        <div class="approval-name">{{ item.name }}</div>
-                        <div class="approval-price">{{ formatPrice(item.price) }}</div>
-                        <div class="approval-status">{{ getApprovalStatusLabel(item.status) }}</div>
-                    </div>
-                } @empty {
-                    <p class="empty-list-message">Nincs lezárt tétel.</p>
-                }
-
-                <div class="approval-group-title pending-title">Folyamatban</div>
-
-                @for (item of pendingApprovalItems; track item.id) {
-                    <div class="approval-row">
-                        <div class="approval-name">{{ item.name }}</div>
-                        <div class="approval-price">{{ formatPrice(item.price) }}</div>
-                        <div class="approval-status">{{ getApprovalStatusLabel(item.status) }}</div>
-
-                        @if (canManageApprovalItems) {
-                            <button class="remove-button" type="button" (click)="removeApprovalItem(item.id)">
-                                Eltávolítás
+                <form class="form-group" [formGroup]="assignmentForm" (ngSubmit)="saveAssignedTechnician()">
+                    <label class="form-label" for="assigned-technician">Hozzárendelt szerelő</label>
+                    <div class="inline-row assign-technician-row">
+                        <select
+                            class="form-input"
+                            id="assigned-technician"
+                            formControlName="assignedTo">
+                            <option value="">Nincs hozzárendelve</option>
+                            @for (technician of technicians; track technician.id) {
+                                <option [value]="technician.id">{{ technician.name }}</option>
+                            }
+                        </select>
+                        @if (isAdmin) {
+                            <button class="primary-button" type="submit" [disabled]="isAssigning">
+                                @if (isAssigning) {
+                                    Mentés...
+                                } @else {
+                                    Mentés
+                                }
                             </button>
                         }
                     </div>
-                } @empty {
-                    <p class="empty-list-message">Nincs folyamatban lévő tétel.</p>
+
+                    @if (assignmentMessage) {
+                        <p class="form-message"
+                            [class.success]="assignmentMessageType === 'success'"
+                            [class.warning]="assignmentMessageType === 'warning'"
+                            [class.error]="assignmentMessageType === 'error'">
+                            {{ assignmentMessage }}
+                        </p>
+                    }
+                </form>
+
+                <div class="form-group">
+                    <label class="form-label" for="updated-at">Utolsó módosítás</label>
+                    <input
+                        class="form-input"
+                        id="updated-at"
+                        type="text"
+                        [value]="updatedAt"
+                        readonly/>
+                </div>
+            </div>
+
+            <div class="form-group access-code-group">
+                <label class="form-label" for="access-code">Hozzáférési kód</label>
+                <div class="inline-row">
+                    <input
+                        class="form-input"
+                        id="access-code"
+                        type="text"
+                        [value]="ticket.accessCode"
+                        readonly/>
+                    <button class="action-button" type="button" (click)="copyAccessCode()">
+                        Másolás
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <div class="detail-grid">
+            <div class="left-column">
+                <section class="form-card" [formGroup]="ticketForm">
+                    <h2 class="card-title">Ügyféladatok</h2>
+
+                    <div class="form-group">
+                        <label class="form-label" for="customer-name">Ügyfél neve</label>
+                        <input
+                            class="form-input"
+                            id="customer-name"
+                            type="text"
+                            formControlName="customerName"
+                            [class.input-error]="isTicketFieldInvalid('customerName')"/>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="customer-email">Email-cím</label>
+                        <input
+                            class="form-input"
+                            id="customer-email"
+                            type="email"
+                            formControlName="customerEmail"
+                            [class.input-error]="isTicketFieldInvalid('customerEmail')"/>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="customer-phone">Telefonszám</label>
+                        <input
+                            class="form-input"
+                            id="customer-phone"
+                            type="tel"
+                            formControlName="customerPhone"
+                            [class.input-error]="isTicketFieldInvalid('customerPhone')"/>
+                    </div>
+                </section>
+
+                <section class="form-card" [formGroup]="ticketForm">
+                    <h2 class="card-title">Hiba- és szervizinformációk</h2>
+
+                    <div class="form-group">
+                        <label class="form-label" for="problem-description">Hibaleírás</label>
+                        <textarea
+                            class="form-textarea"
+                            id="problem-description"
+                            formControlName="problemDescription"
+                            [class.input-error]="isTicketFieldInvalid('problemDescription')">
+                        </textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="accessories">Átvett tartozékok</label>
+                        <textarea
+                            class="form-textarea"
+                            id="accessories"
+                            formControlName="accessories">
+                        </textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="note">Megjegyzés</label>
+                        <textarea
+                            class="form-textarea"
+                            id="note"
+                            formControlName="note">
+                        </textarea>
+                    </div>
+                </section>
+            </div>
+
+            <div class="right-column">
+                <section class="form-card" [formGroup]="ticketForm">
+                    <h2 class="card-title">Eszközadatok</h2>
+
+                    <div class="form-group">
+                        <label class="form-label" for="device-name">Eszköz megnevezése</label>
+                        <input
+                            class="form-input"
+                            id="device-name"
+                            type="text"
+                            formControlName="deviceName"
+                            [class.input-error]="isTicketFieldInvalid('deviceName')"/>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="model">Modell</label>
+                            <input
+                                class="form-input"
+                                id="model"
+                                type="text"
+                                formControlName="model"/>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="serial-number">Sorozatszám / IMEI</label>
+                            <input
+                                class="form-input"
+                                id="serial-number"
+                                type="text"
+                                formControlName="serialNumber"/>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="brand">Márka</label>
+                            <input
+                                class="form-input"
+                                id="brand"
+                                type="text"
+                                formControlName="brand"/>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="device-type">Eszköz típusa</label>
+                            <input
+                                class="form-input"
+                                id="device-type"
+                                type="text"
+                                formControlName="deviceType"
+                                [class.input-error]="isTicketFieldInvalid('deviceType')"/>
+                        </div>
+                    </div>
+                </section>
+
+                @if (canManageApprovalItems) {
+                    <form class="form-card" [formGroup]="approvalItemForm" (ngSubmit)="addApprovalItem()">
+                        <h2 class="card-title">Új tétel rögzítése</h2>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label" for="approval-name">Megnevezés</label>
+                                <input
+                                    class="form-input"
+                                    id="approval-name"
+                                    type="text"
+                                    formControlName="name"
+                                    placeholder="Pl. SSD csere"
+                                    [class.input-error]="isApprovalFieldInvalid('name')"/>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="approval-price">Ár (Ft)</label>
+                                <input
+                                    class="form-input"
+                                    id="approval-price"
+                                    type="number"
+                                    formControlName="price"
+                                    placeholder="Pl. 28000"
+                                    [class.input-error]="isApprovalFieldInvalid('price')"/>
+                            </div>
+                        </div>
+
+                        <div class="submit-group">
+                            <button class="primary-button add-button" type="submit" [disabled]="isAddingApprovalItem">
+                                @if (isAddingApprovalItem) {
+                                    Hozzáadás...
+                                } @else {
+                                    Hozzáadás
+                                }
+                            </button>
+                            @if (addApprovalMessage) {
+                                <p class="form-message"
+                                    [class.success]="addApprovalMessageType === 'success'"
+                                    [class.warning]="addApprovalMessageType === 'warning'"
+                                    [class.error]="addApprovalMessageType === 'error'">
+                                    {{ addApprovalMessage }}
+                                </p>
+                            }
+                        </div>
+                    </form>
                 }
-            </section>
+
+                <section class="form-card">
+                    <h2 class="card-title">Jóváhagyási tételek</h2>
+                    @if (!isOffline) {
+                        <div class="approval-group">
+                            <h3 class="approval-group-title">Lezárt tételek</h3>
+
+                            @for (item of closedApprovalItems; track item.id) {
+                                <div class="approval-row">
+                                    <span>{{ item.name }}</span>
+                                    <span>{{ formatPrice(item.price) }}</span>
+                                    <span class="status-label"
+                                    [class.success]="item.status === 'accepted'"
+                                    [class.error]="item.status === 'rejected'">
+                                    {{ getApprovalStatusLabel(item.status) }}</span>
+                                </div>
+                            } @empty {
+                                <p class="empty-list-message">Nincs lezárt tétel.</p>
+                            }
+                        </div>
+
+                        <div class="approval-group">
+                            <h3 class="approval-group-title">Függőben lévő tételek</h3>
+
+                            @for (item of pendingApprovalItems; track item.id) {
+                                <div class="approval-row">
+                                    <span>{{ item.name }}</span>
+                                    <span>{{ formatPrice(item.price) }}</span>
+
+                                    @if (canManageApprovalItems) {
+                                        <button
+                                            class="action-button"
+                                            type="button"
+                                            (click)="removeApprovalItem(item.id)">
+                                            Eltávolítás
+                                        </button>
+                                    } @else {
+                                        <span>Függőben</span>
+                                    }
+                                </div>
+                            } @empty {
+                                <p class="empty-list-message">Nincs függőben lévő tétel.</p>
+                            }
+                        </div>
+
+                        <div class="approval-sum">
+                            <div class="sum-row">
+                                <span>Elfogadott tételek összege:</span>
+                                <span class="status-label success">{{ formatPrice(acceptedSum) }}</span>
+                            </div>
+                            <div class="sum-row">
+                                <span>Függőben lévő tételek összege:</span>
+                                <span class="status-label warning">{{ formatPrice(pendingSum) }}</span>
+                            </div>
+                        </div>
+                    } @else {
+                        <p class="empty-list-message">A jóváhagyási tételek offline nem érhetők el</p>
+                    }
+
+                    @if (approvalMessage) {
+                        <p class="form-message"
+                            [class.success]="approvalMessageType === 'success'"
+                            [class.warning]="approvalMessageType === 'warning'"
+                            [class.error]="approvalMessageType === 'error'">
+                            {{ approvalMessage }}
+                        </p>
+                    }
+                </section>
+            </div>
         </div>
-    </div>
 
-    @if (formMessage) {
-        <p class="form-message page-message">{{ formMessage }}</p>
-    }
-
-    <div class="action-row">
-        <button class="secondary-button large-button" type="button" (click)="goBack()">Vissza</button>
-
-        @if (isTechnician) {
-            <button class="primary-button large-button" type="button" (click)="saveTicket()" [disabled]="isSaving">
-                @if (isSaving) {
-                    Mentés...
-                } @else {
-                    Mentés
-                }
-            </button>
+        @if (formMessage) {
+            <p class="form-message"
+                [class.success]="formMessageType === 'success'"
+                [class.warning]="formMessageType === 'warning'"
+                [class.error]="formMessageType === 'error'">
+                {{ formMessage }}
+            </p>
         }
-    </div>
+
+        <div class="buttons">
+            <button class="secondary-button large-button back-button" type="button" (click)="goBack()">
+                Vissza
+            </button>
+
+            @if (isAdmin && ticket.status === 'pickedUp' && !ticket.archived) {
+                <button class="secondary-button large-button extra-button" type="button" [disabled]="isArchiving || isOffline" (click)="archiveTicket()">
+                    @if (isArchiving) {
+                        Archiválás...
+                    } @else {
+                        Archiválás
+                    }
+                </button>
+            }
+
+                <button class="secondary-button large-button extra-button" type="button"
+                [disabled]="isOffline || isSaving || isLoading" (click)="downloadPdf()">
+                    PDF letöltése
+                </button>
+                
+            @if (isTechnician) {
+                <button class="primary-button large-button" type="button"
+                    (click)="saveTicket()"
+                    [disabled]="isSaving">
+                    @if (isSaving) {
+                        Mentés...
+                    } @else {
+                        Mentés
+                    }
+                </button>
+            }
+        </div>
+    } @else {
+        @if (formMessage) {
+            <p class="form-message error">{{ formMessage }}</p>
+        }
+        <button class="secondary-button large-button" type="button" (click)="goBack()">
+            Vissza
+        </button>
+    }
 </div>

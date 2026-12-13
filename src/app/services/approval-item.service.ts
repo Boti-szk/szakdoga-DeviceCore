@@ -1,8 +1,10 @@
 import { Injectable, inject } from '@angular/core';
-import { Firestore, collection, doc, getDoc, getDocs, serverTimestamp, setDoc, updateDoc } from '@angular/fire/firestore';
+import { Firestore, collection, doc, getDocFromServer, getDocsFromServer, query,
+        where, serverTimestamp, setDoc, runTransaction, Timestamp } from '@angular/fire/firestore';
 
 import { ApprovalItem, ApprovalStatus, CreateApprovalItemInput } from '../models/approval-item.model';
 import { UserProfile } from '../models/user-profile.model';
+
 import { AuthService } from './auth.service';
 import { TicketService } from './ticket.service';
 
@@ -16,19 +18,26 @@ export class ApprovalItemService {
 
     //jóváhagyási tételek lekérése munkalaphoz
     async getApprovalItems(ticketDocumentId: string): Promise<ApprovalItem[]> {
-        const approvalItemsCollectionReference = collection(this.firestore, 'tickets', ticketDocumentId, 'approvalItems');
-        const approvalItemsSnapshot = await getDocs(approvalItemsCollectionReference);
+        if(!navigator.onLine){
+            throw new Error('A jóváhagyási tételek megjelenítéséhez internetkapcsolat szükséges.')
+        }
 
-        return approvalItemsSnapshot.docs
-        .map(approvalItemDocument => this.convertApprovalItemDocument(approvalItemDocument.id, approvalItemDocument.data()))
-        .filter(item => item.status !== 'removed')
-        .sort((firstItem, secondItem) => this.compareByCreatedAtAscending(firstItem, secondItem));
+        const approvalItemsCollectionReference = collection(this.firestore, 'tickets', ticketDocumentId, 'approvalItems');
+        const approvalItemsQuery = query(approvalItemsCollectionReference, where('status', 'in', ['pending', 'accepted', 'rejected']));
+        const approvalItems = await getDocsFromServer(approvalItemsQuery);
+
+        return approvalItems.docs
+            .map((approvalItemDocument) =>
+                this.convertApprovalItemDocument(approvalItemDocument.id, approvalItemDocument.data()),
+            )
+            .sort((firstItem, secondItem) =>
+                this.compareByCreatedAt(firstItem, secondItem),
+            );
     }
 
     //jóváhagyási tétel létrehozása
     async addApprovalItem(ticketDocumentId: string, input: CreateApprovalItemInput): Promise<ApprovalItem> {
         await this.validateTechnicianCanManageTicket(ticketDocumentId);
-
         const ticket = await this.ticketService.getTicketByDocumentId(ticketDocumentId);
 
         if (!ticket) {
@@ -67,10 +76,9 @@ export class ApprovalItemService {
         };
     }
 
-    //jóváhagyási tétel eltávolítása (változó állítással, adatb törlés nincs)
+    //jóváhagyási tétel eltávolítása
     async removeApprovalItem(ticketDocumentId: string, approvalItemId: string): Promise<void> {
         await this.validateTechnicianCanManageTicket(ticketDocumentId);
-
         const approvalItem = await this.getApprovalItemById(ticketDocumentId, approvalItemId);
         const ticket = await this.ticketService.getTicketByDocumentId(ticketDocumentId);
 
@@ -107,28 +115,48 @@ export class ApprovalItemService {
 
     //jóváhagyási tétel lekérése ID alapján
     async getApprovalItemById(ticketDocumentId: string, approvalItemId: string): Promise<ApprovalItem | null> {
+        if(!navigator.onLine){
+            throw new Error('A jóváhagyási tétel lekéréséhez internetkapcsolat szükséges.')
+        }
+        
         const approvalItemDocumentReference = doc(this.firestore, 'tickets', ticketDocumentId, 'approvalItems', approvalItemId);
-        const approvalItemDocumentSnapshot = await getDoc(approvalItemDocumentReference);
+        const approvalItemDocument = await getDocFromServer(approvalItemDocumentReference);
 
-        if (!approvalItemDocumentSnapshot.exists()) {
+        if (!approvalItemDocument.exists()) {
             return null;
         }
 
-        return this.convertApprovalItemDocument( approvalItemDocumentSnapshot.id, approvalItemDocumentSnapshot.data() );
+        return this.convertApprovalItemDocument(approvalItemDocument.id, approvalItemDocument.data());
     }
 
     //jóváhagyási tétel státusz módosítás
-    private async updateApprovalItemStatus( ticketDocumentId: string, approvalItemId: string, status: ApprovalStatus ): Promise<void> {
+    private async updateApprovalItemStatus(ticketDocumentId: string, approvalItemId: string, status: ApprovalStatus): Promise<void> {
+        if(!navigator.onLine){
+            throw new Error('A jóváhagyási tétel állapot módosításához internetkapcsolat szükséges.')
+        }
+        
         const approvalItemDocumentReference = doc(this.firestore, 'tickets', ticketDocumentId, 'approvalItems', approvalItemId);
+        await runTransaction(this.firestore, async (transaction) => {
+            const approvalItemDocument = await transaction.get(approvalItemDocumentReference);
 
-        await updateDoc(approvalItemDocumentReference, {
-            status,
-            updatedAt: serverTimestamp(),
+            if (!approvalItemDocument.exists()) {
+                throw new Error('A jóváhagyási tétel nem található.');
+            }
+
+            if (approvalItemDocument.data()['status'] !== 'pending') {
+                throw new Error('A tétel már nem függőben lévő állapotú.');
+            }
+
+            transaction.update(approvalItemDocumentReference, {status: status, updatedAt: serverTimestamp()});
         });
     }
 
     //ellenőrzés, hogy a szerelő kezelheti-e a munkalapot és a tételeket
     private async validateTechnicianCanManageTicket(ticketDocumentId: string): Promise<void> {
+        if (!navigator.onLine) {
+            throw new Error('Jóváhagyási tételek kezeléséhez internetkapcsolat szükséges.')
+        }
+
         const currentUserProfile = this.getCurrentUserProfileOrThrow();
 
         if (currentUserProfile.role !== 'technician') {
@@ -146,13 +174,13 @@ export class ApprovalItemService {
         }
 
         if (ticket.assignedTo !== currentUserProfile.id) {
-            throw new Error('Csak a hozzád rendelt munkalapon kezelhetsz jóváhagyási tételeket.');
+            throw new Error('Csak a saját munkalapjain kezelhet jóváhagyási tételeket.');
         }
     }
 
-    //ellenőrzés, hogy az ügyfél visszajelezhet-e a jóváhagyási tételre
+    //ellenőrzés, hogy az ügyfél visszajelezhet-e
     private async validateCustomerCanRespond(ticketDocumentId: string, approvalItemId: string): Promise<void> {
-        const ticket = await this.ticketService.getTicketByDocumentId(ticketDocumentId);
+        const ticket = await this.ticketService.getTicketByAccessCode(ticketDocumentId);
 
         if (!ticket) {
             throw new Error('A munkalap nem található.');
@@ -162,6 +190,10 @@ export class ApprovalItemService {
             throw new Error('Archivált munkalaphoz nem adható jóváhagyás.');
         }
 
+        if (ticket.status !== 'inDiagnostics' && ticket.status !== 'underRepair') {
+            throw new Error('A jóváhagyás lehetősége lezárult.');
+        }
+
         const approvalItem = await this.getApprovalItemById(ticketDocumentId, approvalItemId);
 
         if (!approvalItem) {
@@ -169,13 +201,13 @@ export class ApprovalItemService {
         }
 
         if (approvalItem.status !== 'pending') {
-            throw new Error('Erre a tételre már érkezett válasz.');
+            throw new Error('Csak függőben lévő tételre adható válasz.');
         }
     }
 
     //bejelentkezett profil állapotának lekérése
     private getCurrentUserProfileOrThrow(): UserProfile {
-        const currentUserProfile = this.authService.getCurrentUserProfileSnapshot();
+        const currentUserProfile = this.authService.getCurrentUserProfile();
 
         if (!currentUserProfile) {
             throw new Error('A művelethez bejelentkezés szükséges.');
@@ -200,7 +232,7 @@ export class ApprovalItemService {
         };
     }
 
-    //dátum formázása
+    //dátumá alakítás
     private convertToDate(value: unknown): Date | null {
         if (!value) {
             return null;
@@ -210,15 +242,15 @@ export class ApprovalItemService {
             return value;
         }
 
-        if ( typeof value === 'object' && value !== null && 'toDate' in value && typeof (value as { toDate: () => Date }).toDate === 'function' ) {
-            return (value as { toDate: () => Date }).toDate();
+        if (value instanceof Timestamp) {
+            return value.toDate();
         }
 
         return null;
     }
 
     //tételek rendezése
-    private compareByCreatedAtAscending(firstItem: ApprovalItem, secondItem: ApprovalItem): number {
+    private compareByCreatedAt(firstItem: ApprovalItem, secondItem: ApprovalItem): number {
         const firstTime = firstItem.createdAt?.getTime() ?? 0;
         const secondTime = secondItem.createdAt?.getTime() ?? 0;
 

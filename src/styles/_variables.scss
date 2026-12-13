@@ -1,20 +1,80 @@
+//színek
 $color-primary: #111827;
-$color-primary-dark: #0f172a;
-$color-background: #f5f0e8;
+$color-primary-dark: #090f1b;
+$color-background: #f7f3ed;
 $color-card: #ffffff;
-$color-accent: #dc3b4d;
-$color-accent-dark: #c83243;
-$color-accent-light: #f9e1e6;
+$color-accent: #d93a4a;
+$color-accent-dark: #ac1f30;
+$color-accent-light: #ffd7df;
+$color-border: #c8d5e1;
+$color-card-border: #e5e7e8;
+$color-input-background: #f8fafc;
+$color-white: #ffffff;
+$color-black: #000000;
 
 $color-text: #111827;
-$color-muted: #64748b;
-$color-border: #cbd5e1;
-$color-input-background: #f8fafc;
+$color-muted: #59677a;
+$color-text-light: #d1d5db;
+$color-placeholder: #64748b;
 
+$color-success: #137236;
+$color-warning: #a65309;
+$color-error: #ca2121;
+
+//betűméretek és kiemelés
+$font-size-xs: 12px;
+$font-size-s: 14px;
+$font-size-normal: 16px;
+$font-size-m: 18px;
+$font-size-l: 20px;
+$font-size-xl: 24px;
+$font-size-xxl: 32px;
+$font-size-xxxl: 36px;
+$font-size-display: 48px;
+
+$font-weight-bold: 700;
+
+//térközök és méretek
+$spacing-xs: 5px;
+$spacing-s: 10px;
+$spacing-normal: 15px;
+$spacing-m: 20px;
+$spacing-l: 25px;
+$spacing-xl: 30px;
+$spacing-xxl: 40px;
+$spacing-xxxl: 50px;
+$spacing-4xl: 60px;
+
+$page-max-width: 1080px;
+$navbar-height: 60px;
+
+$card-padding: $spacing-m;
+$card-padding-mobile: $spacing-normal;
+
+$input-height: 40px;
+$input-height-l: 45px;
+$input-padding: $spacing-s;
+$textarea-height: 100px;
+$textarea-padding: $spacing-s;
+
+$button-height-s: 40px;
+$button-height-m: 45px;
+$button-height-l: 55px;
+$button-height-xl: 60px;
+
+$button-width-s: 100px;
+$button-width-m: 150px;
+$button-width-l: 200px;
+
+//árnyékok
 $shadow-card: 0 15px 30px rgba(17, 24, 39, 0.2);
 
-$radius-card: 20px;
-$radius-input: 10px;
-$radius-button: 12px;
+//lekerekítések
+$radius-s: 10px;
+$radius-m: 12px;
+$radius-l: 20px;
+$radius-full: 999px;
 
-$page-max-width: 1024px;
+//egyéb
+$border-width: 1px;
+$disabled-opacity: 0.75;

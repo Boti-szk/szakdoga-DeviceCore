@@ -3,11 +3,12 @@ import { CanActivateFn, Router } from '@angular/router';
 
 import { AuthService } from '../services/auth.service';
 
+//admin jogosultság ellenőrzése
 export const adminGuard: CanActivateFn = async () => {
     const authService = inject(AuthService);
     const router = inject(Router);
 
-    const userProfile = await authService.loadCurrentUserProfile();
+    const userProfile = await authService.loadUserProfile();
 
     if (!userProfile) {
         return router.createUrlTree(['/login']);

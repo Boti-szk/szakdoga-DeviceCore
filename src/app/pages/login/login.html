@@ -1,7 +1,7 @@
-<div class="public-form-content">
-    <div class="public-form-header">
-        <h1 class="public-form-title">Bejelentkezés</h1>
-        <p class="public-form-subtitle">Lépj be a szervizfelület használatához</p>
+<div class="form-content">
+    <div class="form-header">
+        <h1 class="form-title">Bejelentkezés</h1>
+        <p class="form-description">Lépjen be a szervizfelület használatához</p>
     </div>
 
     <form [formGroup]="loginForm" (ngSubmit)="login()">
@@ -13,25 +13,35 @@
                 type="email"
                 formControlName="email"
                 placeholder="pelda@devicecore.com"
-                [class.input-error]="isInvalid('email')">
+                autocomplete="username"
+                [class.input-error]="isInvalid('email')"/>
         </div>
 
         <div class="form-group">
             <label class="form-label" for="password">Jelszó</label>
-            <input
-                class="form-input"
-                id="password"
-                type="password"
-                formControlName="password"
-                placeholder="********"
-                [class.input-error]="isInvalid('password')">
+            <div class="visibility-container">
+                <input
+                    class="form-input"
+                    id="password"
+                    [type]="showPassword ? 'text' : 'password'"
+                    formControlName="password"
+                    autocomplete="current-password"
+                    [class.input-error]="isInvalid('password')"/>
+                <button class="visibility-button" type="button" (click)="togglePasswordVisibility()">
+                    @if (showPassword) {
+                        <img src="/icons/visibility_off.svg" alt="Jelszó elrejtése">
+                    } @else {
+                        <img src="/icons/visibility_on.svg" alt="Jelszó megjelenítése">
+                    }
+                </button>
+            </div>
         </div>
 
         @if (formMessage) {
             <p class="form-message">{{ formMessage }}</p>
         }
 
-        <button class="primary-button login-button" type="submit" [disabled]="isLoading">
+        <button class="primary-button" type="submit" [disabled]="isLoading">
             @if (isLoading) {
                 Bejelentkezés...
             } @else {
@@ -40,8 +50,8 @@
         </button>
     </form>
 
-    <div class="public-switch-text">
-        <p>Ügyfélként keresnéd a munkalapodat?</p>
+    <div class="switch-text">
+        <p>Ügyfélként keresné a munkalapját?</p>
         <a routerLink="/customer-search">Munkalap keresése</a>
     </div>
 </div>

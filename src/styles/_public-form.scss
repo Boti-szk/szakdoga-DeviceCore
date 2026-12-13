@@ -1,0 +1,160 @@
+@use './variables' as *;
+
+.form-header {
+    margin-bottom: $spacing-xl;
+    text-align: center;
+}
+
+.form-title {
+    margin: 0;
+    color: $color-text;
+    font-size: $font-size-xxxl;
+    font-weight: $font-weight-bold;
+}
+
+.form-description {
+    margin: $spacing-xs 0 0;
+    color: $color-muted;
+    font-size: $font-size-normal;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-xs;
+    margin-bottom: $spacing-l;
+}
+
+.form-label {
+    color: $color-text;
+    font-size: $font-size-normal;
+}
+
+.form-input {
+    width: 100%;
+    min-height: $input-height-l;
+    padding: $input-padding;
+    border: $border-width solid $color-border;
+    border-radius: $radius-s;
+    color: $color-text;
+    background: $color-input-background;
+    font-size: $font-size-normal;
+}
+
+.form-input::placeholder {
+    color: $color-placeholder;
+}
+
+.form-input:focus {
+    border-color: $color-accent;
+    outline: $border-width solid $color-accent;
+}
+
+.form-input.input-error {
+    border-color: $color-error;
+}
+
+.visibility-container {
+    position: relative;
+}
+
+.visibility-container .form-input {
+    padding-right: 50px;
+}
+
+.visibility-button {
+    position: absolute;
+    top: 50%;
+    right: $spacing-xs;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+.visibility-button img {
+    width: 24px;
+    height: 24px;
+}
+
+.form-message {
+    margin: 0 0 $spacing-normal;
+    color: $color-error;
+    font-size: $font-size-normal;
+    font-weight: $font-weight-bold;
+}
+
+.primary-button {
+    width: 100%;
+    min-height: $button-height-xl;
+    padding: $spacing-s;
+    border: none;
+    border-radius: $radius-m;
+    color: $color-white;
+    background: $color-accent;
+    font-size: $font-size-xl;
+    font-weight: $font-weight-bold;
+    cursor: pointer;
+}
+
+.primary-button:hover {
+    background: $color-accent-dark;
+}
+
+.primary-button:disabled {
+    opacity: $disabled-opacity;
+    cursor: not-allowed;
+}
+
+.primary-button:disabled:hover {
+    background: $color-accent;
+}
+
+.switch-text {
+    margin-top: $spacing-xxxl;
+    text-align: center;
+}
+
+.switch-text p {
+    margin: 0;
+    color: $color-muted;
+    font-size: $font-size-normal;
+    font-weight: $font-weight-bold;
+}
+
+.switch-text a {
+    color: $color-accent;
+    font-size: $font-size-m;
+    font-weight: $font-weight-bold;
+    text-decoration: none;
+}
+
+.switch-text a:hover {
+    color: $color-accent-dark;
+}
+
+@media (max-width: 390px) {
+    .form-title {
+        font-size: $font-size-xl;
+    }
+
+    .primary-button {
+        min-height: $button-height-xl;
+        font-size: $font-size-l;
+    }
+
+    .switch-text p,
+    .switch-text a {
+        font-size: $font-size-s;
+    }
+
+    .switch-text {
+        margin-top: $spacing-xxl;
+    }
+}

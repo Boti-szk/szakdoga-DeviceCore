@@ -3,6 +3,7 @@ import { TicketStatus } from './ticket-status.model';
 export interface Ticket {
     id: string;
     ticketId: string;
+    accessCode: string;
     status: TicketStatus;
     assignedTo: string | null;
     archived: boolean;

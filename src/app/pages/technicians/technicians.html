@@ -1,13 +1,13 @@
-<div class="page technicians-page">
+<div class="technicians-page">
     <div class="page-header">
-        <h1 class="page-title">Szerelők létrehozása és kezelése</h1>
-        <p class="page-subtitle">Új szerelői profil létrehozása és meglévő szerelők kezelése.</p>
+        <h1 class="page-title">Szerelők kezelése</h1>
+        <p class="page-description">Új szerelői profil létrehozása és szerelők kezelése</p>
     </div>
 
     <form class="card technician-form-card" [formGroup]="technicianForm" (ngSubmit)="createTechnician()">
         <h2 class="card-title">Szerelő adatai</h2>
 
-        <div class="technician-form-grid">
+        <div class="technician-form-section">
             <div class="form-group">
                 <label class="form-label" for="technician-name">Név</label>
                 <input
@@ -15,57 +15,64 @@
                     id="technician-name"
                     type="text"
                     formControlName="name"
-                    placeholder="Pl. Teszt Elek"
-                    [class.input-error]="isInvalid('name')">
+                    placeholder="Pl. Kovács Péter"
+                    [class.input-error]="isInvalid('name')"/>
             </div>
 
             <div class="form-group">
-                <label class="form-label" for="technician-email">Email cím</label>
+                <label class="form-label" for="technician-email">Email-cím</label>
                 <input
                     class="form-input"
                     id="technician-email"
                     type="email"
                     formControlName="email"
-                    placeholder="Pl. tesztelek@devicecore.com"
-                    [class.input-error]="isInvalid('email')">
+                    placeholder="Pl. kovacs.peter@devicecore.com"
+                    [class.input-error]="isInvalid('email')"/>
             </div>
 
             <div class="form-group">
                 <label class="form-label" for="technician-password">Jelszó</label>
-                <input
-                    class="form-input"
-                    id="technician-password"
-                    type="password"
-                    formControlName="password"
-                    placeholder="********"
-                    [class.input-error]="isInvalid('password')">
+                <div class="visibility-container">
+                    <input
+                        class="form-input"
+                        id="technician-password"
+                        [type]="showPassword ? 'text' : 'password'"
+                        formControlName="password"
+                        [class.input-error]="isInvalid('password')"/>
+                    <button class="visibility-button" type="button" (click)="togglePasswordVisibility()">
+                        @if (showPassword) {
+                            <img src="/icons/visibility_off.svg" alt="Jelszó elrejtése">
+                        } @else {
+                            <img src="/icons/visibility_on.svg" alt="Jelszó megjelenítése">
+                        }
+                    </button>
+                </div>
             </div>
         </div>
 
-        <button class="primary-button create-button" type="submit" [disabled]="isCreating">
-            @if (isCreating) {
-                Létrehozás...
-            } @else {
-                Létrehozás
-            }
-        </button>
+        <div class="submit-group">
+            <button class="primary-button create-button" type="submit" [disabled]="isCreating">
+                @if (isCreating) {
+                    Létrehozás...
+                } @else {
+                    Létrehozás
+                }
+            </button>
 
-        @if (formMessage) {
-            <p class="form-message">{{ formMessage }}</p>
-        }
+            @if (formMessage) {
+                <p class="form-message"
+                    [class.success]="formMessageType === 'success'"
+                    [class.warning]="formMessageType === 'warning'"
+                    [class.error]="formMessageType === 'error'">
+                    {{ formMessage }}
+                </p>
+            }
+        </div>
     </form>
 
     <section class="card technician-list-card">
         <div class="list-header">
             <h2 class="card-title">Szerelők listája</h2>
-
-            @if (isLoading) {
-                <p class="empty-list-message">Szerelők betöltése...</p>
-            }
-
-            @if (listMessage) {
-                <p class="form-message">{{ listMessage }}</p>
-            }
 
             <div class="list-filter">
                 <label class="radio-option">
@@ -73,48 +80,69 @@
                         type="radio"
                         name="technicianFilter"
                         [checked]="technicianFilter === 'active'"
-                        (change)="setTechnicianFilter('active')">
+                        (change)="setTechnicianFilter('active')"/>
                     Aktív
                 </label>
-
                 <label class="radio-option">
                     <input
                         type="radio"
                         name="technicianFilter"
                         [checked]="technicianFilter === 'inactive'"
-                        (change)="setTechnicianFilter('inactive')">
+                        (change)="setTechnicianFilter('inactive')"/>
                     Inaktív
                 </label>
             </div>
         </div>
 
-        <div class="technician-list">
-            @for (technician of filteredTechnicians; track technician.id) {
-                <div class="technician-row">
-                    <div class="technician-name">{{ technician.name }}</div>
-                    <div class="technician-email">{{ technician.email }}</div>
+        @if (listMessage) {
+            <p class="form-message"
+                [class.success]="listMessageType === 'success'"
+                [class.warning]="listMessageType === 'warning'"
+                [class.error]="listMessageType === 'error'">
+                {{ listMessage }}
+            </p>
+        }
 
-                    <div class="technician-status">
+        @if (isLoading) {
+            <p class="empty-list-message">Szerelők betöltése...</p>
+        } @else {
+            <div class="technician-list">
+                @if (filteredTechnicians.length > 0) {
+                    <div class="technician-list-header">
+                        <span>Név</span>
+                        <span>Email-cím</span>
+                        <span>Állapot</span>
+                        <span></span>
+                    </div>
+                }
+
+                @for (technician of filteredTechnicians; track technician.id) {
+                    <div class="technician-row">
+                        <div class="technician-name">{{ technician.name }}</div>
+                        <div class="technician-email">{{ technician.email }}</div>
+                        <div class="technician-status">
+                            @if (technician.active) {
+                                Aktív
+                            } @else {
+                                Inaktív
+                            }
+                        </div>
                         @if (technician.active) {
-                            Aktív
+                            <button class="action-button" type="button" (click)="inactivateTechnician(technician.id)">
+                                Inaktiválás
+                            </button>
                         } @else {
-                            Inaktív
+                            <button class="action-button" type="button" (click)="activateTechnician(technician.id)">
+                                Aktiválás
+                            </button>
                         }
                     </div>
-
-                    @if (technician.active) {
-                        <button class="text-action-button" type="button" (click)="deactivateTechnician(technician.id)">
-                            Inaktiválás
-                        </button>
-                    } @else {
-                        <button class="text-action-button" type="button" (click)="activateTechnician(technician.id)">
-                            Aktiválás
-                        </button>
+                } @empty {
+                    @if (!listMessage) {
+                        <p class="empty-list-message">{{ emptyListMessage }}</p>
                     }
-                </div>
-            } @empty {
-                <p class="empty-list-message">{{ emptyListMessage }}</p>
-            }
-        </div>
+                }
+            </div>
+        }
     </section>
 </div>

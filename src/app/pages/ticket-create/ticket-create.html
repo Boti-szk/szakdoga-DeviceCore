@@ -1,13 +1,13 @@
-<div class="page ticket-create-page">
+<div class="ticket-create-page">
     <div class="page-header">
         <h1 class="page-title">Új munkalap létrehozása</h1>
-        <p class="page-subtitle">Add meg az ügyfél, az eszköz és a hiba alapadatait az új munkalap felvételéhez.</p>
+        <p class="page-description">Adja meg az ügyfél, az eszköz és a hiba adatait az új munkalap felvételéhez</p>
     </div>
 
     <form class="ticket-form" [formGroup]="ticketForm" (ngSubmit)="createTicket()">
-        <div class="top-grid">
-            <section class="card form-card customer-card">
-                <h2 class="card-title">Ügyfél adatok</h2>
+        <div class="top-cards">
+            <section class="form-card">
+                <h2 class="card-title">Ügyféladatok</h2>
 
                 <div class="form-group">
                     <label class="form-label" for="customer-name">Ügyfél neve</label>
@@ -16,19 +16,19 @@
                         id="customer-name"
                         type="text"
                         formControlName="customerName"
-                        placeholder="Pl. Kiss Anna"
-                        [class.input-error]="isInvalid('customerName')">
+                        placeholder="Pl. Kiss Zsófia"
+                        [class.input-error]="isInvalid('customerName')"/>
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label" for="customer-email">Email cím</label>
+                    <label class="form-label" for="customer-email">Email-cím (opcionális)</label>
                     <input
                         class="form-input"
                         id="customer-email"
                         type="email"
                         formControlName="customerEmail"
-                        placeholder="Pl. kissanna@gmail.com"
-                        [class.input-error]="isInvalid('customerEmail')">
+                        placeholder="Pl. kiss.zsofi@gmail.com"
+                        [class.input-error]="isInvalid('customerEmail')"/>
                 </div>
 
                 <div class="form-group">
@@ -39,12 +39,12 @@
                         type="tel"
                         formControlName="customerPhone"
                         placeholder="Pl. +36 30 123 4567"
-                        [class.input-error]="isInvalid('customerPhone')">
+                        [class.input-error]="isInvalid('customerPhone')"/>
                 </div>
             </section>
 
-            <section class="card form-card device-card">
-                <h2 class="card-title">Eszköz adatok</h2>
+            <section class="form-card">
+                <h2 class="card-title">Eszközadatok</h2>
 
                 <div class="form-group">
                     <label class="form-label" for="device-name">Eszköz megnevezése</label>
@@ -54,40 +54,40 @@
                         type="text"
                         formControlName="deviceName"
                         placeholder="Pl. ASUS Vivobook Pro 15 OLED"
-                        [class.input-error]="isInvalid('deviceName')">
+                        [class.input-error]="isInvalid('deviceName')"/>
                 </div>
 
                 <div class="form-row">
                     <div class="form-group">
-                        <label class="form-label" for="model">Modell / opcionális</label>
+                        <label class="form-label" for="model">Modell (opcionális)</label>
                         <input
                             class="form-input"
                             id="model"
                             type="text"
                             formControlName="model"
-                            placeholder="Pl. Vivobook Pro 15">
+                            placeholder="Pl. Vivobook Pro 15"/>
                     </div>
 
                     <div class="form-group">
-                        <label class="form-label" for="serial-number">Sorozatszám / opcionális</label>
+                        <label class="form-label" for="serial-number">Sorozatszám / IMEI (opcionális)</label>
                         <input
                             class="form-input"
                             id="serial-number"
                             type="text"
                             formControlName="serialNumber"
-                            placeholder="Pl. ABCD12345">
+                            placeholder="Pl. ABCD12345"/>
                     </div>
                 </div>
 
                 <div class="form-row">
                     <div class="form-group">
-                        <label class="form-label" for="brand">Márka / opcionális</label>
+                        <label class="form-label" for="brand">Márka (opcionális)</label>
                         <input
                             class="form-input"
                             id="brand"
                             type="text"
                             formControlName="brand"
-                            placeholder="Pl. ASUS">
+                            placeholder="Pl. ASUS"/>
                     </div>
 
                     <div class="form-group">
@@ -98,14 +98,14 @@
                             type="text"
                             formControlName="deviceType"
                             placeholder="Pl. Laptop"
-                            [class.input-error]="isInvalid('deviceType')">
+                            [class.input-error]="isInvalid('deviceType')"/>
                     </div>
                 </div>
             </section>
         </div>
 
-        <section class="card form-card service-card">
-            <h2 class="card-title">Hiba és szerviz információk</h2>
+        <section class="form-card bottom-card">
+            <h2 class="card-title">Hiba- és szervizinformációk</h2>
 
             <div class="service-grid">
                 <div class="form-group">
@@ -115,25 +115,28 @@
                         id="problem-description"
                         formControlName="problemDescription"
                         placeholder="Pl. Nem kapcsol be, töltésre sem reagál."
-                        [class.input-error]="isInvalid('problemDescription')"></textarea>
+                        [class.input-error]="isInvalid('problemDescription')">
+                    </textarea>
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label" for="accessories">Átvett tartozékok / opcionális</label>
+                    <label class="form-label" for="accessories">Átvett tartozékok (opcionális)</label>
                     <textarea
                         class="form-textarea"
                         id="accessories"
                         formControlName="accessories"
-                        placeholder="Pl. Töltő, táska"></textarea>
+                        placeholder="Pl. Töltő, táska">
+                    </textarea>
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label" for="note">Megjegyzés / opcionális</label>
+                    <label class="form-label" for="note">Megjegyzés (opcionális)</label>
                     <textarea
                         class="form-textarea"
                         id="note"
                         formControlName="note"
-                        placeholder="Pl. Külső sérülés nem látható."></textarea>
+                        placeholder="Pl. Külső sérülés nem látható.">
+                    </textarea>
                 </div>
             </div>
         </section>
@@ -142,8 +145,10 @@
             <p class="form-message">{{ formMessage }}</p>
         }
 
-        <div class="action-row">
-            <button class="secondary-button large-button" type="button" (click)="goBack()">Vissza</button>
+        <div class="buttons">
+            <button class="secondary-button large-button" type="button" (click)="goBack()">
+                Vissza
+            </button>
 
             <button class="primary-button large-button" type="submit" [disabled]="isLoading">
                 @if (isLoading) {

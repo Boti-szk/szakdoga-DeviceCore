@@ -1,26 +1,34 @@
-<div class="public-form-content">
-    <div class="public-form-header">
-        <h1 class="public-form-title">Munkalap keresése</h1>
-        <p class="public-form-subtitle">Add meg a munkalap azonosítóját a megtekintéshez</p>
+<div class="form-content">
+    <div class="form-header">
+        <h1 class="form-title">Munkalap keresése</h1>
+        <p class="form-description">Adja meg a munkalap hozzáférési kódját a megtekintéshez</p>
     </div>
 
     <form [formGroup]="searchForm" (ngSubmit)="searchTicket()">
         <div class="form-group">
-            <label class="form-label" for="ticket-id">Munkalap azonosító</label>
-            <input
-                class="form-input"
-                id="ticket-id"
-                type="text"
-                formControlName="ticketId"
-                placeholder="DC-2026-0012"
-                [class.input-error]="isInvalid('ticketId')">
+            <label class="form-label" for="access-code">Hozzáférési kód</label>
+            <div class="visibility-container">
+                <input
+                    class="form-input"
+                    id="access-code"
+                    [type]="showAccessCode ? 'text' : 'password'"
+                    formControlName="accessCode"
+                    [class.input-error]="isInvalid('accessCode')"/>
+                <button class="visibility-button" type="button" (click)="toggleAccessCodeVisibility()">
+                    @if (showAccessCode) {
+                        <img src="/icons/visibility_off.svg" alt="Hozzáférési kód elrejtése">
+                    } @else {
+                        <img src="/icons/visibility_on.svg" alt="Hozzáférési kód megjelenítése">
+                   }
+                </button>
+            </div>
         </div>
 
         @if (formMessage) {
             <p class="form-message">{{ formMessage }}</p>
         }
 
-        <button class="primary-button search-button" type="submit" [disabled]="isLoading">
+        <button class="primary-button" type="submit" [disabled]="isLoading">
             @if (isLoading) {
                 Keresés...
             } @else {
@@ -29,8 +37,8 @@
         </button>
     </form>
 
-    <div class="public-switch-text">
-        <p>Munkatársként lépnél be?</p>
+    <div class="switch-text">
+        <p>Munkatársként lépne be?</p>
         <a routerLink="/login">Bejelentkezés</a>
     </div>
 </div>

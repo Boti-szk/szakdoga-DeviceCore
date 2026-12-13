@@ -1,4 +1,11 @@
-export type TicketStatus = 'received' | 'inDiagnostics' | 'underRepair' | 'ready' | 'closedUnsuccessfully' | 'pickedUp' | 'notPickedUp';
+export type TicketStatus =
+    | 'received'
+    | 'inDiagnostics'
+    | 'underRepair'
+    | 'ready'
+    | 'closedUnsuccessfully'
+    | 'pickedUp'
+    | 'notPickedUp';
 
 export interface TicketStatusOption {
     value: TicketStatus;
@@ -18,44 +25,27 @@ export const ticketStatusOptions: TicketStatusOption[] = [
 //Engedélyezett átmenetek
 export const allowedStatusTransitions: Record<TicketStatus, TicketStatus[]> = {
     received: ['inDiagnostics'],
-
-    inDiagnostics: [
-        'underRepair',
-        'closedUnsuccessfully',
-    ],
-
-    underRepair: [
-        'ready',
-        'closedUnsuccessfully',
-    ],
-
-    ready: [
-        'pickedUp',
-        'notPickedUp',
-    ],
-
-    closedUnsuccessfully: [
-        'pickedUp',
-        'notPickedUp',
-    ],
-
-    pickedUp: [],
-    notPickedUp: [],
+    inDiagnostics: ['underRepair', 'closedUnsuccessfully'],
+    underRepair: ['ready', 'closedUnsuccessfully'],
+    ready: ['pickedUp', 'notPickedUp'],
+    closedUnsuccessfully: ['pickedUp', 'notPickedUp'],
+    notPickedUp: ['pickedUp'],
+    pickedUp: []
 };
 
-//Az átmenetek átalakítása címkékre
+//Az átmenetek átalakítása állapot címkékké
 export function getTicketStatusLabel(status: TicketStatus): string {
-    const statusOption = ticketStatusOptions.find(option => option.value === status);
+    const statusOption = ticketStatusOptions.find((option) => option.value === status);
     return statusOption?.label ?? 'Ismeretlen állapot';
 }
 
 //Lehetséges következő állapotok lekérése
 export function getNextTicketStatuses(currentStatus: TicketStatus): TicketStatusOption[] {
     const nextStatuses = allowedStatusTransitions[currentStatus];
-    return ticketStatusOptions.filter(option =>nextStatuses.includes(option.value));
+    return ticketStatusOptions.filter((status) => nextStatuses?.includes(status.value) ?? false);
 }
 
 //Állapotátmenet érvényességének ellenőrzése
 export function isValidStatusTransition(currentStatus: TicketStatus, nextStatus: TicketStatus): boolean {
-    return allowedStatusTransitions[currentStatus].includes(nextStatus);
+    return allowedStatusTransitions[currentStatus]?.includes(nextStatus) ?? false;
 }

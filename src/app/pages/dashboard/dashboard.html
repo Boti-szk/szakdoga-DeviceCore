@@ -1,29 +1,29 @@
-<div class="page dashboard-page">
+<div class="dashboard-page">
     <div class="page-header">
         <h1 class="page-title">Munkalapok</h1>
-        <p class="page-subtitle">A munkalapok megtekintése és kezelése.</p>
+        <p class="page-description">A munkalapok megtekintése, keresése és kezelése</p>
     </div>
 
-    <section class="card dashboard-search-card">
+    <section class="card search-card">
         <div class="form-group">
             <label class="form-label" for="search-input">Keresés:</label>
             <input
                 class="form-input"
                 id="search-input"
                 type="text"
-                placeholder="Keresés munkalapok között..."
+                placeholder="Keresés a munkalapok között..."
                 [value]="searchText"
-                (input)="onSearchTextChange($event)">
+                (input)="searchTextChange($event)"/>
         </div>
 
         <div class="form-group">
-            <label class="form-label" for="status-select">Állapot:</label>
+            <label class="form-label" for="status-select">Szűrés:</label>
             <select
-                class="form-select status-select"
+                class="status-select"
                 id="status-select"
                 [value]="selectedStatus"
-                (change)="onStatusChange($event)">
-
+                (change)="statusChange($event)">
+                
                 <option value="allStatuses">Összes állapot</option>
 
                 @for (status of statusOptions; track status.value) {
@@ -38,42 +38,36 @@
     }
 
     @if (pageMessage && !isLoading) {
-        <p class="page-message">{{ pageMessage }}</p>
+        <p class="page-message"
+        [class.warning]="pageMessageType === 'warning'"
+        [class.error]="pageMessageType === 'error'">
+        {{ pageMessage }}</p>
     }
 
-    <section class="ticket-grid">
-        @for (ticket of filteredTickets; track ticket.id) {
+    <section class="ticket-container">
+        @for (ticket of filteredTicketCards; track ticket.id) {
             <article class="card ticket-card">
-                <span class="status-badge">{{ ticket.statusLabel }}</span>
-
-                <h2 class="ticket-title">{{ ticket.deviceName }}</h2>
-
-                <p class="ticket-text">Ticket ID: {{ ticket.ticketId }}</p>
+                <div class="ticket-header">
+                    <h2 class="ticket-title">{{ ticket.deviceName }}</h2>
+                    <span class="ticket-status">{{ ticket.statusLabel }}</span>
+                </div>
+                
+                <p class="ticket-text">Munkalap azonosító: {{ ticket.ticketId }}</p>
                 <p class="ticket-text">Eszköz típusa: {{ ticket.deviceType }}</p>
 
                 <div class="ticket-main-info">
                     <div>Ügyfél: {{ ticket.customerName }}</div>
-                    <div>Szerelő: {{ ticket.technicianName }}</div>
+                    @if (isAdmin) {
+                        <div>Szerelő: {{ ticket.technicianName }}</div>
+                    }
                 </div>
 
                 <p class="ticket-updated">Utolsó módosítás: {{ ticket.updatedAt }}</p>
 
                 <div class="ticket-actions">
-                    <button
-                        class="primary-button small-button open-button"
-                        type="button"
-                        [routerLink]="['/app/tickets', ticket.ticketId]">
+                    <button class="primary-button" type="button" [routerLink]="['/app/tickets', ticket.ticketId]">
                         Megnyitás
                     </button>
-
-                    @if (isAdmin) {
-                        <button
-                            class="secondary-button small-button archive-button"
-                            type="button"
-                            (click)="archiveTicket(ticket)">
-                            Archiválás
-                        </button>
-                    }
                 </div>
             </article>
         }

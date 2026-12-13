@@ -1,39 +1,42 @@
 @use '../../../styles/variables' as *;
+@use '../ticket-detail/ticket-detail';
 
 .public-navbar {
+    min-height: $navbar-height;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    height: 65px;
-    gap: 30px;
-    padding: 20px 30px;
-    color: white;
-    background-color: $color-primary;
+    gap: $spacing-xl;
+    padding: $spacing-s $spacing-m;
+    color: $color-white;
+    background: $color-primary;
 }
 
 .brand-block {
     display: flex;
     flex-direction: column;
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .brand-title {
-    color: white;
-    font-size: 32px;
-    font-weight: bold;
+    color: $color-white;
+    font-size: $font-size-xxl;
+    font-weight: $font-weight-bold;
 }
 
-.brand-subtitle {
-    color: #d1d5db;
-    font-size: 14px;
-    font-weight: 600;
+.brand-description {
+    color: $color-text-light;
+    font-size: $font-size-s;
 }
 
 .back-to-search-button {
+    padding: 0;
     border: none;
-    color: white;
+    color: $color-white;
     background: transparent;
-    font-size: 22px;
-    font-weight: 800;
+    font-size: $font-size-xl;
+    font-weight: $font-weight-bold;
     cursor: pointer;
 }
 
@@ -42,338 +45,103 @@
 }
 
 .public-content {
-    min-height: calc(100vh - 65px);
-    padding: 30px 60px;
-    background: $color-background;
-}
-
-.page {
-    max-width: $page-max-width;
-    margin: 0 auto;
-}
-
-.page-header {
-    margin-bottom: 20px;
-}
-
-.page-title {
-    margin: 0;
-    color: $color-text;
-    font-size: 36px;
-    font-weight: 800;
-}
-
-.page-subtitle {
-    margin: 0;
-    color: $color-muted;
-    font-size: 16px;
-    font-weight: 600;
-}
-
-.card {
-    padding: 20px;
-    border-radius: $radius-card;
-    background: $color-card;
-    box-shadow: $shadow-card;
-}
-
-.card-title {
-    margin: 0 0 15px;
-    color: $color-text;
-    font-size: 23px;
-    font-weight: 800;
-}
-
-.basic-card {
-    margin-bottom: 20px;
-}
-
-.basic-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 25px;
-}
-
-.detail-grid {
-    display: grid;
-    grid-template-columns: 0.9fr 1.45fr;
-    align-items: start;
-    gap: 25px;
-}
-
-.left-column,
-.right-column {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-}
-
-.form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    margin-bottom: 15px;
-}
-
-.form-group:last-child {
-    margin-bottom: 0;
-}
-
-.form-label {
-    color: $color-muted;
-    font-size: 14px;
-    font-weight: 600;
-}
-
-.form-input,
-.form-textarea {
-    width: 100%;
-    padding: 10px;
-    border: 1px solid $color-border;
-    border-radius: $radius-input;
-    outline: none;
-    color: $color-text;
-    background: $color-input-background;
-    font-size: 14px;
-    font-weight: 700;
-}
-
-.form-input {
-    min-height: 40px;
-}
-
-.form-textarea {
-    min-height: 90px;
-    resize: none;
+    padding: $spacing-xl $spacing-4xl;
 }
 
 .status-display {
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: 40px;
-    padding: 10px;
-    border-radius: 999px;
+    min-height: $input-height;
+    padding: $input-padding;
+    border: $border-width solid transparent;
+    border-radius: $radius-full;
     color: $color-accent;
     background: $color-accent-light;
-    font-size: 14px;
-    font-weight: 800;
+    font-size: $font-size-normal;
+    font-weight: $font-weight-bold;
+    text-align: center;
+    overflow-wrap: anywhere;
 }
 
-.form-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 25px;
-}
-
-.service-info-card .form-group {
-    margin-bottom: 15px;
-}
-
-.approval-action-card,
-.approval-list-card {
-    width: 100%;
-}
-
-.approval-form-grid {
-    display: grid;
-    grid-template-columns: 1fr 0.8fr;
-    gap: 25px;
+.pending-row {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) auto;
 }
 
 .approval-actions {
     display: flex;
-    justify-content: center;
-    gap: 70px;
-    margin-top: 10px;
+    justify-content: flex-end;
+    gap: $spacing-s;
 }
 
-.primary-button,
-.secondary-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: $radius-button;
-    font-weight: 800;
-    text-decoration: none;
-    cursor: pointer;
+.approval-actions button {
+    min-width: $button-width-s;
 }
 
-.primary-button {
-    border: none;
-    color: white;
-    background: $color-accent;
-}
-
-.primary-button:hover {
-    background: $color-accent-dark;
-}
-
-.secondary-button {
-    border: 1px solid $color-border;
-    color: $color-text;
-    background: white;
-}
-
-.secondary-button:hover {
-    border-color: $color-accent;
-}
-
-.primary-button:disabled,
-.secondary-button:disabled {
-    opacity: 0.7;
-    cursor: not-allowed;
-}
-
-.primary-button:disabled:hover {
-    background: $color-accent;
-}
-
-.approval-button {
-    min-width: 150px;
-    min-height: 45px;
-    padding: 0 20px;
-    font-size: 16px;
-}
-
-.approval-group-title {
-    color: $color-text;
-    font-size: 16px;
-    font-weight: 500;
-}
-
-.pending-title {
-    margin-top: 25px;
-}
-
-.approval-row {
-    display: grid;
-    grid-template-columns: 1.4fr 0.8fr 0.8fr;
-    align-items: center;
-    gap: 15px;
-    margin-top: 5px;
-}
-
-.approval-name,
-.approval-price,
-.approval-status {
-    color: $color-text;
-    font-size: 17px;
-    font-weight: 800;
-}
-
-.empty-list-message {
-    margin: 5px 0 0;
-    color: $color-muted;
-    font-size: 14px;
-    font-weight: 600;
-}
-
-.form-message {
-    margin: 15px 0 0;
-    color: $color-accent;
-    font-size: 15px;
-    font-weight: 700;
-}
-
-@media (max-width: 900px) {
-    .basic-grid {
-        grid-template-columns: 1fr 1fr;
-    }
-
-    .detail-grid {
-        grid-template-columns: 1fr;
-    }
-}
-
-@media (max-width: 700px) {
-    .public-navbar {
-        flex-direction: column;
-        align-items: flex-start;
-        height: auto;
-        gap: 10px;
+@media (max-width: 1100px) {
+    .brand-title {
+        font-size: $font-size-xl;
     }
 
     .back-to-search-button {
-        padding: 0;
-        font-size: 18px;
+        font-size: $font-size-m;
     }
 
-    .public-content {
-        padding: 25px 30px;
+    .pending-row {
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
     }
 
-    .basic-grid,
-    .form-row,
-    .approval-form-grid {
-        grid-template-columns: 1fr;
+    .pending-row > span:nth-child(2) {
+        text-align: right;
     }
 
     .approval-actions {
-        flex-direction: column;
-        gap: 15px;
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 800px) {
+    .public-navbar {
+        gap: $spacing-m;
     }
 
-    .approval-button {
-        width: 100%;
-    }
-
-    .approval-row {
-        grid-template-columns: 1fr;
-        gap: 3px;
-        padding-bottom: 12px;
-        border-bottom: 1px solid $color-border;
-    }
-
-    .approval-row:last-child {
-        padding-bottom: 0;
-        border-bottom: none;
-    }
-
-    .page-title {
-        font-size: 30px;
-    }
-
-    .page-subtitle {
-        font-size: 14px;
+    .public-content {
+        padding: $spacing-l $spacing-xl;
     }
 }
 
 @media (max-width: 480px) {
     .public-navbar {
-        padding: 15px;
+        padding: $spacing-s $spacing-normal;
+        gap: $spacing-s;
     }
 
     .brand-title {
-        font-size: 24px;
+        font-size: $font-size-l;
     }
 
-    .brand-subtitle {
-        font-size: 12px;
+    .brand-description {
+        max-width: 200px;
+        font-size: $font-size-xs;
+    }
+
+    .back-to-search-button {
+        font-size: $font-size-normal;
     }
 
     .public-content {
-        padding: 25px;
+        padding: $spacing-l $spacing-m;
     }
 
-    .card {
-        padding: 15px;
+    .pending-row {
+        grid-template-columns: 1fr;
     }
 
-    .page-title {
-        font-size: 26px;
+    .pending-row > span:nth-child(2) {
+        text-align: left;
     }
 
-    .page-subtitle {
-        font-size: 13px;
-    }
-
-    .card-title {
-        font-size: 20px;
-    }
-
-    .form-input,
-    .form-textarea {
-        padding: 9px;
+    .approval-actions {
+        flex-direction: column;
     }
 }
